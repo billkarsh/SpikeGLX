@@ -231,27 +231,26 @@ void Heatmap::accumSpikes( const vec_i16 &data, int thresh, int inarow )
 
     nSmp += ntpts;
 
+    std::vector<int>    T( nAP ),
+                        hiCnt( nAP );
+
     for( int c = 0; c < nAP; ++c ) {
+        int Tc      = int(v2i * gn[c]);
+        T[c]        = Tc;
+        hiCnt[c]    = (src[c] <= Tc ? inarow : 0);
+    }
 
-        const short *d      = &src[c],
-                    *dlim   = &src[c + ntpts*nAP];
+    for( int it = 0; it < ntpts; ++it, src += nAP ) {
 
-        int spikes  = 0,
-            T       = int(v2i * gn[c]),
-            hiCnt   = (*d <= T ? inarow : 0);
+        for( int c = 0; c < nAP; ++c ) {
 
-        while( (d += nAP) < dlim ) {
-
-            if( *d <= T ) {
-
-                if( ++hiCnt == inarow )
-                    ++spikes;
+            if( src[c] <= T[c] ) {
+                if( ++hiCnt[c] == inarow )
+                    ++vsum[c];
             }
             else
-                hiCnt = 0;
+                hiCnt[c] = 0;
         }
-
-        vsum[c] += spikes;
     }
 }
 
