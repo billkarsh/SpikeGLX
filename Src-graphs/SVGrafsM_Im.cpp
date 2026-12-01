@@ -38,6 +38,8 @@ SVGrafsM_Im::SVGrafsM_Im(
     ConnectUI( shankCtl, SIGNAL(gimmeTraces()), this, SLOT(colorTraces()) );
     ConnectUI( shankCtl, SIGNAL(closed(QWidget*)), mainApp(), SLOT(modelessClosed(QWidget*)) );
 
+    vshana.resize( p.im.prbj[ip].roTbl->nShank() );
+
     tracesAction = new QAction( "Traces", this );
     ConnectUI( tracesAction, SIGNAL(triggered()), this, SLOT(setTraces()) );
 
@@ -503,7 +505,17 @@ void SVGrafsM_Im::updateProbe( bool shankMap, bool chanMap )
 
 void SVGrafsM_Im::setAnatomyPP( const QString &elems, int sk )
 {
+    vshana[sk] = elems;
     shankCtl->setAnatomyPP( elems, sk );
+}
+
+
+void SVGrafsM_Im::getAnatomyPP( std::vector<QString>& velems, int ip )
+{
+    if( ip == this->ip )
+        velems = vshana;
+    else
+        velems.clear();
 }
 
 

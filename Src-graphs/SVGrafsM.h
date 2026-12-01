@@ -97,6 +97,7 @@ protected:
     CAR                     car;
     std::vector<MGraphY>    ic2Y;
     std::vector<GraphStats> ic2stat;
+    std::vector<QString>    vshana;
     QVector<int>            ic2iy,
                             ig2ic;
     mutable QRecursiveMutex drawMtx;
@@ -135,6 +136,7 @@ public:
     virtual void updateRHSFlags() = 0;
     virtual void updateProbe( bool /*shankMap*/, bool /*chanMap*/ )     {}
     virtual void setAnatomyPP( const QString& /*elems*/, int /*sk*/ )   {}
+    virtual void getAnatomyPP( std::vector<QString>& velems, int ip )   {velems.clear();}
 
     virtual int chanCount()       const = 0;
     virtual int neurChanCount()   const = 0;

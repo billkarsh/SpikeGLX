@@ -558,7 +558,13 @@ void GraphsWindow::installLeft( QSplitter *sp )
 
     if( sp->count() > 0 ) {
 
+        std::vector<QString>    vAna;
         vis = lW->isShankVis();
+
+        lW->getAnatomyPP( vAna, ip );
+        if( !vAna.size() && rW )
+            rW->getAnatomyPP( vAna, ip );
+
         lW->closeShanks( false );
 
         switch( js ) {
@@ -579,6 +585,9 @@ void GraphsWindow::installLeft( QSplitter *sp )
 
         if( vis )
             lW->showShanks();
+
+        for( int is = 0, ns = vAna.size(); is < ns; ++is )
+            lW->setAnatomyPP( vAna[is], is );
 
         QMetaObject::invokeMethod(
             SEL, "setFocus",
@@ -620,6 +629,11 @@ bool GraphsWindow::installRight( QSplitter *sp )
                         jpanel  = 2*igw + 1;
                 bool    vis     = rW->isShankVis();
 
+                std::vector<QString>    vAna;
+                rW->getAnatomyPP( vAna, ip );
+                if( !vAna.size() && lW )
+                    lW->getAnatomyPP( vAna, ip );
+
                 rW->closeShanks( false );
 
                 switch( js ) {
@@ -640,6 +654,9 @@ bool GraphsWindow::installRight( QSplitter *sp )
 
                 if( vis )
                     rW->showShanks();
+
+                for( int is = 0, ns = vAna.size(); is < ns; ++is )
+                    rW->setAnatomyPP( vAna[is], is );
 
                 QMetaObject::invokeMethod(
                     SEL, "setFocus",
@@ -667,6 +684,10 @@ bool GraphsWindow::installRight( QSplitter *sp )
         int     ip, js  = SEL->rjsip( ip ),
                 jpanel  = 2*igw + 1;
 
+        std::vector<QString>    vAna;
+        if( lW )
+            lW->getAnatomyPP( vAna, ip );
+
         switch( js ) {
             case jsNI: w = new SViewM_Ni( rW, this, p, jpanel ); break;
             case jsOB: w = new SViewM_Ob( rW, this, p, ip, jpanel ); break;
@@ -679,6 +700,10 @@ bool GraphsWindow::installRight( QSplitter *sp )
         }
 
         sp->addWidget( w );
+
+        for( int is = 0, ns = vAna.size(); is < ns; ++is )
+            rW->setAnatomyPP( vAna[is], is );
+
         return true;
     }
 

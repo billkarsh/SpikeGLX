@@ -34,6 +34,7 @@ public:
     virtual void updateRHSFlags();
     virtual void updateProbe( bool shankMap, bool chanMap );
     virtual void setAnatomyPP( const QString &elems, int sk );
+    virtual void getAnatomyPP( std::vector<QString>& velems, int ip );
 
     virtual int chanCount() const;
     virtual int neurChanCount() const;
