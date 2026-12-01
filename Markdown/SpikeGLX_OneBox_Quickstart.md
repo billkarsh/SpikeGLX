@@ -1,8 +1,8 @@
 # SpikeGLX OneBox Quickstart
 
-*>> Updated: April 10, 2025 <<*
+*>> Updated: November 26, 2026 <<*
 
-*>> AO (DAC) and WavePlayer enabled in SpikeGLX <<*
+*>> New Driver Installation for API 4.3.1 <<*
 
 **Topics**:
 
@@ -19,7 +19,10 @@
         + [ADC connector](#adc-connector)
         + [Voltage levels](#voltage-levels)
 * [Driver Installation](#driver-installation)
-    + [Oops I Installed 1.4.0.x](#oops-i-installed-1.4.0.x)
+    + [What You Need](#what-you-need)
+    + [Check What's There Now](#check-whats-there-now)
+    + [Get a New Driver](#get-a-new-driver)
+    + [Uninstall a Driver](#uninstall-a-driver)
 * [SpikeGLX_NISIM](#spikeglx_nisim)
 * [Assign a Slot](#assign-a-slot)
 * [Data Streams, Files, Formats](#data-streams-files-formats)
@@ -59,8 +62,8 @@ There are additional details below, and in the Imec technical document:
 
 - Any computer that can run SpikeGLX can run a OneBox if it has a USB port
 (USB 3.0 or higher). Laptops are fine.
-- OneBox ports work just like the ports in PXIe basestations and can run
-any model of headstage/probe.
+- OneBoxes run probes/headstages that work in standard tech PXIe basestations. *(That
+excludes OPTO and NP 3.0 tech)*.
 - You can run several OneBoxes in the same SpikeGLX run.
 - You can run a mixture of OneBoxes and PXIe basestations (a.k.a. "modules")
 in the same SpikeGLX run.
@@ -72,7 +75,7 @@ in the same SpikeGLX run.
 SpikeGLX UserManual [here](UserManual.html#screen-saver-and-power-settings).
 Especially, set `USB settings/USB selective suspend setting: Disable`.
 >
->(2) If you have any issues:
+>(2) If you have any of these issues:
 >
 >- Your OneBox ADC stream sample rate is very different from the 30300 Hz
 expected rate,
@@ -251,65 +254,81 @@ channel or by putting a 50-ohm terminator on it.*
 
 # Driver Installation
 
-You need the proper FTDI driver (**1.3.0.10**) for the FT601 chip in
-the OneBox...
+## What You Need
 
->Note that this is **not the newest**. The 1.4.0 series drivers do not yet
-work with OneBox!
+You need the FTDI driver version that matches the FT601 chip in
+the OneBox **AND** matches the current imec API...
+
+* The FTDI **D3XX** series supports OneBox chip sets.
+
+The API version is named in the Log window when you launch SpikeGLX. It's also
+in the Readme.txt in your SpikeGLX download.
+
+* For API versions 4.3.1 and later, use FTDI version 1.4.0.1 or later.
+
+* For API versions 4.1.3 and earlier, use FTDI version 1.3.0.10.
 
 >Note that the OneBox does not use enclustra drivers. Those are only
 needed for PXIe basestations.
 
-## First, Check What's There Now
+## Check What's There Now
 
-1. Connect power supply to the OneBox, turn it on.
+1. Connect the power supply to the OneBox, turn it on.
 2. Connect it to the PC using the included USB 3.0 cable.
 3. Open Windows Device Manager: Right-click Windows Start button >>
 select "Device Manager" from menu.
-
-If you see an entry like this, you will install a driver for the first time.
-
-![*Fig 1. Not Installed*](ObxNotInstalled.png)
+4. Note that each case appears under a different subheading in the Device Manager.
 
 If you see an entry like this,
 
-![*Fig 2. Installed*](ObxInstalled.png)
+![*Fig 1. Not Installed*](ObxNotInstalled.png)
 
-then check the version of the driver: Right-click >> Properties >> Driver tab.
+You will install a driver for the first time.
+
+If you see an entry like this,
+
+![*Fig 2. v1.3+ Installed*](ObxInstalled.png)
+
+It's a 1.3+ version. Check full version number: Right-click >> Properties >> Driver tab.
 If the version is 1.3.0.10, you're done. If the version is either earlier or
 later, you must update it.
 
->*Update: SpikeGLX version 20241001 and later will automatically check the
+If you see an entry like this,
+
+![*Fig 3. v1.4+ Installed*](FTDI_1401_dev_mgr.png)
+
+It's a 1.4+ version. If using imec API 4.3.1 or later, SpikeGLX will tell you if this
+version is new enough. However, for API 4.1.3 and earlier you can't use the 1.4+
+driver so you will have to uninstall this and then reinstall FTDI version 1.3.0.10.
+
+>*SpikeGLX version 20241001 and later will automatically check the
 driver version and if there is an issue, will inform you what version you
 have and what version you need. This is simpler than consulting the Device
 Manager.*
 
-## Getting the New Driver
+## Get a New Driver
 
 1. Go to the [FTDI D3XX driver download site](https://ftdichip.com/drivers/d3xx-drivers/).
-2. Select the Windows X64 driver as shown.
+2. Select the Windows X64 driver as shown for 1.3.0.10 case.
 
-![*Fig 3. Select X64 Version*](ObxFTDISelect.png)
+![*Fig 4. Select X64 Version*](ObxFTDISelect.png)
 
-The downloaded file looks like "FTD3XXDriver_WHQLCertified_v1.3.0.10.zip."
+The downloaded file looks like "FTD3XXDriver_WHQLCertified_v1.3.0.10.zip." (v1.3+ type),
+or "Winusb_D3XX_Release_1.4.0.6.zip" (v1.4+ type).
 
 3. Unzip the download into a folder.
-4. In the Device Manager, update whichever entry you saw before: Right-click
+4. In the Device Manager, update the entry: Right-click
 >> Update driver >> Browse my computer for drivers >>
 select your extracted folder >> Next.
-5. Check for success: Entry in Device Manager now looks like Fig 2.
+5. Check for success: Entry in Device Manager now looks like Fig 2 or 3 above.
 
 >Note: Once a driver is installed, the Device Manager entry like Fig 1. will
 vanish. That's normal.
 
-## Oops I Installed 1.4.0.x
+## Uninstall a Driver
 
-The newest drivers, e.g. {1.4.0.0, 1.4.0.1} do not work with OneBox. If you
-installed those, you will see the following in the Device Manager:
-
-![*Fig 4. 1.4.0 Series Driver*](FTDI_1401_dev_mgr.png)
-
-Follow these steps to recover:
+Updating to a later driver often works, but downgrading to an earlier driver
+can often fail. You may need to do an uninstall of the current driver like this:
 
 1. Power the OneBox off.
 2. Unplug all USB devices from the PC.
@@ -319,20 +338,24 @@ Follow these steps to recover:
 dism /online /get-drivers /format:table | findstr /i ftdi
 ```
 
+*This command may take a while to complete!!*
+
 The output should include a field like `oem4.inf`. Take note of that value
-for the next step. *This command may take a while to complete.*
+for the next step.
 
 5. At the command prompt, type (replace oem4.inf with value from step (4)).
 ```
 pnputil /delete-driver oem4.inf /uninstall /force
 ```
 
-That should have removed the 1.4.0.x driver. You can now install 1.3.0.10
-according to the [previous section](#getting-the-new-driver).
+That should have removed the existing driver. You can now install a fresh one
+according to the [previous section](#get-a-new-driver).
 
 --------
 
 # SpikeGLX_NISIM
+
+> **"NI"** is short for National Instruments data acquisition devices.
 
 Release downloads come with two executables:
 
@@ -340,6 +363,9 @@ Release downloads come with two executables:
 to install NI DAQmx drivers to run it.
 - **SpikeGLX_NISIM.exe**: Runs {imec probes, OneBox, FileViewer} but not NI
 hardware. Does not need NI drivers.
+
+That is, run the NISIM version if you use OneBox without any National Instruments
+devices.
 
 --------
 
@@ -494,7 +520,7 @@ To run a probe with a OneBox:
 1. Plug the probe into a headstage and plug the headstage into a OneBox port.
 2. Check the `enable` checkbox for that (slot,port,dock) in the `Probes` table.
 3. Click `Detect`.
-4. Visit the `IM Setup` tab to set addition parameters for the probe.
+4. Visit the `IM Setup` tab to set additional parameters for the probe.
 
 Detailed instructions for the `IM Setup` tab are [here](IMTab_Help.html).
 
@@ -545,8 +571,6 @@ It's usually simple to recover:
 1. Quit SpikeGLX.
 2. Cycle power to the OneBox.
 3. Relaunch SpikeGLX and try the operation again.
-
->Sometimes just cycling OneBox power is enough.
 
 
 _fin_

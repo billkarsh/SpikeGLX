@@ -168,7 +168,7 @@ SpikeGLX/
     tls/
     translations/
     FpgaManager.dll
-    FTD3XX.dll
+    FTD3(version).dll
     libgcc_s_seh-1.dll
     libstdc++-6.dll
     libwinpthread-1.dll
