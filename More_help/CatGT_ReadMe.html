@@ -149,10 +149,11 @@ option &amp; pass1_force_ni_ob_bin</a></li>
 parameters)</a></li>
 <li><a href="#zero-filling">Zero filling</a></li>
 </ul></li>
-<li><a href="#supercat-behaviors----">Supercat Behaviors</a>
+<li><a href="#supercat-behaviors">Supercat Behaviors</a>
 <ul>
 <li><a href="#zero-filling">Zero filling</a></li>
-<li><a href="#supercat-output">supercat output</a></li>
+<li><a href="#supercat-output">Supercat output</a></li>
+<li><a href="#aligning-lf-and-ap">Aligning LF and AP</a></li>
 </ul></li>
 <li><a href="#change-log">Change Log</a></li>
 </ul>
@@ -473,21 +474,23 @@ stream according to its {js, ip} parameters.</p>
 <ul>
 <li>NI: There is at most one NI stream in a run, and its ip-value is
 zero.</li>
-<li>OB: You can run several OnBoxes at once, each OneBox XIO stream gets
-its own zero-based ip-index.</li>
+<li>OB: You can run several OneBoxes at once, each OneBox XIO stream
+gets its own zero-based ip-index.</li>
 <li>AP, LF: You can run several probes at once, each probe stream gets
 its own zero-based ip-index.</li>
 </ul>
 <h3 id="converting-ap-to-lf-files">Converting AP to LF files</h3>
 <p>The -lf option can be used in two ways:</p>
+<p>Stream-by-stream…</p>
 <ol type="1">
-<li><p>If there are .lf. files present in the run folder, which is usual
-for 1.0-like probes which have a separate LF band, then the {-lf,
--lffilter} options will be applied to those files.</p></li>
-<li><p>If there are no .lf. files already present in the run, then the
-{-lf, -lffilter, -ap2lf_dwnsmp} options are used to generate a
-downsampled lf.bin/meta file set from the .ap. data if the following
-conditions are met:</p></li>
+<li><p>If there is an .lf. file present in the run folder for that
+stream, which is usual for 1.0-like probes which have a separate LF
+band, then the {-lf, -lffilter} options will be applied to that
+file.</p></li>
+<li><p>If there is no .lf. file already present in the run for that
+stream, then the {-lf, -lffilter, -ap2lf_dwnsmp} options are used to
+generate a downsampled lf.bin/meta file set from its .ap. data if the
+following conditions are met:</p></li>
 </ol>
 <ul>
 <li>The .ap. data are full-band.</li>
@@ -504,12 +507,30 @@ saves only AP and SY channels. If you’ve already saved .lf. files you
 will have to remove or rename them to allow the CatGT LF generation to
 work.</p>
 <p>Parameter -ap2lf_dwnsmp sets the down-sample factor for the
-conversion. The value must be in range [2,30] and it must evenly divide
-30000 with no remainder. We choose 30 as the limit, which produces a 1
-KHz rate, because that’s the minimum needed to sample 500 Hz, considered
-to be the top of the LF band.</p>
+conversion. To adequately sample data that are band-pass filtered using
+<code>-lffilter=xx,yy,Fhi,Flo</code> the ap2lf_dwnsmp value must be in
+range [1,30000/(2Flo)]. Note that if your low-pass edge rolls off
+slowly, a smaller factor is safer, for example, 30000/(2.5Flo), or,
+30000/(4Flo).</p>
 <p>If you omit parameter -ap2lf_dwnsmp the default value is 12. That
 produces sample rate 30000/12 = 2500 Hz to match NP 1.0.</p>
+<p>The count of generated LF samples (L) from AP samples (A) works as
+follows. If there are no AP samples (A equals 0) then L = 0. Otherwise,
+the first A becomes an LF sample, as does each subsequent multiple of
+ap2lf_dwnsmp. In pseudocode:</p>
+<pre><code>// L, A are counts...
+If A equals 0
+    L = 0
+else
+    L = 1 + trunc[(A - 1)/ap2lf_dwnsmp]</code></pre>
+<pre><code>// L, A are zero-based indices...
+If A equals 0
+    L = 0
+else
+    L = trunc[A/ap2lf_dwnsmp]</code></pre>
+<p>If you need to invert that…given zero-based index L, which A did it
+come from? Use:</p>
+<pre><code>A = L x ap2lf_dwnsmp</code></pre>
 <h3 id="obx-which-oneboxes">obx (which OneBox(es))</h3>
 <p>This designates which OneBoxes to process. OneBox indices are
 assigned by SpikeGLX and always start at zero. Unlike probes, all obx
@@ -1113,7 +1134,7 @@ pulse is detected (native time).</p></li>
 </ol>
 <blockquote>
 <p>Digital TTL signals are in the range [0,5] V, so for the xid case,
-inverted pulses are still entiely non-negative.</p>
+inverted pulses are still entirely non-negative.</p>
 </blockquote>
 <blockquote>
 <p>The xia extractor looks for falling edges and it works regardless of
@@ -1494,7 +1515,7 @@ if using the -dest option.</p>
 <p><strong>For a pass-2 supercat run</strong>, option -prb_fld refers to
 <em>pass-2 input</em>. So if your pass-1 output used probe folders use
 -prb_fld for pass-2. To give the final <em>pass-2 output</em> probe
-folders, specify -out_prb_fld in the supecat command line.</p>
+folders, specify -out_prb_fld in the supercat command line.</p>
 </blockquote>
 <blockquote>
 <p>Note that in linux, curly braces will be misinterpreted, unless you
@@ -1518,15 +1539,19 @@ even-up the stream lengths.</p>
 end to end without regard for the differences in length of different
 streams. However, when the supercat_trim_edges option is enabled,
 supercat does more work to trim the files so that the different streams
-stay better aligned and closer to the same length. In particular,
-between each pair of adjacent runs (A) and (B):</p>
+stay better aligned and closer to the same length. Given run elements
+[0..N]:</p>
 <ul>
-<li><p>The trailing edge of each stream of (A) is cut at a sync edge
-(the same edge in each stream). The edge itself is kept in the
-output.</p></li>
-<li><p>The leading edge of each stream of (B) is cut at a sync edge (the
-same edge in each stream). The edge itself is omitted so that the output
-has one unambiguous edge at the boundary.</p></li>
+<li><p><strong>Elem 0</strong>: There is no edge trimming at the start
+of elem_0 because the files are already aligned to each other coming out
+of SpikeGLX.</p></li>
+<li><p><strong>Elem [0..N]</strong>: The trailing edge of each stream is
+cut at a sync edge (the same edge in each stream). The edge itself is
+kept in the output.</p></li>
+<li><p><strong>Elem [1..N]</strong>: The leading edge of each stream is
+cut at a sync edge (the same edge in each stream). The edge itself is
+omitted so that the output has one unambiguous edge at the
+boundary.</p></li>
 <li><p>Any/all extraction files for a given stream are edited/trimmed in
 tandem with the stream’s binary files.</p></li>
 </ul>
@@ -1622,7 +1647,7 @@ Options:
 used for the individual runs. Although supercat doesn’t do extraction,
 it needs the parameters to create filenames.</p>
 </blockquote>
-<h2 id="supercat-behaviors">— Supercat Behaviors —</h2>
+<h2 id="supercat-behaviors">Supercat Behaviors</h2>
 <h3 id="zero-filling">Zero filling</h3>
 <p>There is no zero filling in supercat. Joining is done end-to-end.
 Missing files cause processing to stop, with one exception: You can
@@ -1640,7 +1665,7 @@ each run.</li>
 to run and flag an error if not. However, beyond that, only you know if
 it makes any sense to join these runs together.</p>
 </blockquote>
-<h3 id="supercat-output">supercat output</h3>
+<h3 id="supercat-output">Supercat output</h3>
 <p>You must provide an output directory using the <code>-dest</code>
 option. CatGT will use the <code>run_ga</code> parts of the first listed
 supercat element to create a subfolder in the dest directory named
@@ -1669,6 +1694,13 @@ relative to the start of the concatenated output file. It records these
 offsets in units of samples, and again in units of seconds on that
 stream’s clock.</p>
 <blockquote>
+<p>Note: If -supercat_trim_edges is enabled, then the first sample of an
+input file is taken to mean the first sample after its leading trimmed
+edge. To adjust sample and seconds in the table to be relative to the
+input file start, you need the times of the leading trim edge in each
+input file. That’s tabulated as “edge0_” since version 5.8.</p>
+</blockquote>
+<blockquote>
 <p>Note: Unlike the pass-1 run_ga_ct_offsets.txt file where table
 entries are labeled according to ip1 values, here, we use ip2 labels
 because that’s what you provide in the supercat input -prb= list.</p>
@@ -1683,8 +1715,90 @@ rates.</p>
 <code>dest/supercat_run_ga/run_ga_fyi.txt</code>. This lists key output
 paths and filenames you can use to build downstream command lines for
 TPrime.</p>
+<h3 id="aligning-lf-and-ap">Aligning LF and AP</h3>
+<p>In most cases your LF data will be downsampled by (D) relative to the
+AP data and have a lower sample rate: F_lf = F_ap/D. Usually the times
+read from a slow clock have greater uncertainty (1 tick) than those from
+a fast clock. Moreover, in file concatenation, there is an issue wherein
+a few AP samples are remainders that don’t make up a full LF sample and
+these could lead to creeping error unless accounted for.</p>
+<p>Because CatGT derives LF from AP using a rigid
+<code>every Nth sample</code> rule, that can be inverted to match any
+given LF sample to its generative AP partner and assign it an AP time
+with 1 AP-tick accuracy. That fixes the clock accuracy issue. The
+cumulative roundoff issue is addressable by calculating elapsed time in
+a concatenation by referencing to the AP-time at the start of a given
+element, which effectively resets roundoff error incurred to that
+point.</p>
+<p>The sc_offsets file contains the necessary tables to do the
+corrections for supercat output. The following expressions assign an
+AP-time (T_ap) to an LF sample with zero-based index (i) in a supercat
+output file.</p>
+<p><strong>Without -supercat_trim_edges</strong>:</p>
+<pre><code>// For sample i within element-k...
+
+    T_ap(i) = sec_imap[k] + (i - smp_imlf[k])/F_lf.</code></pre>
+<p><strong>With -supercat_trim_edges</strong>:</p>
+<pre><code>// For k = 0...
+
+    T_ap(i) = (i - smp_imlf[0])/F_lf.
+
+// For k &gt; 0...
+
+    T_ap(i) = sec_imap[k] + (i - smp_imlf[k] + 1 + trunc(edge0_imap[k] x F_lf))/F_lf - edge0_imap[k].</code></pre>
+<blockquote>
+<p>Notes:</p>
+<ul>
+<li>Index-i in element-k if: smp_imlf[k] &lt;= i &lt;
+smp_imlf[k+1].</li>
+<li>sec_imap[k] = cumulative AP time up to start of element-k.</li>
+<li>i - smp_imlf[k] = depth of sample-i into element-k.</li>
+<li>1 + trunc(edge0_imap[k] x F_lf) = number of LF samples cut off by
+edge trim.</li>
+<li>(…)/F_lf = AP timespan of LF samples since element-k file
+start.</li>
+</ul>
+</blockquote>
+<p>Importantly, these same expressions also happen to be the best
+estimators of sample time for NP 1.0-like probes wherein the LF are
+created as a separate stream by the hardware. But in this case, the
+times are accurate to 1 LF-tick. That’s because the hardware samples the
+LF in multiplex batches that are spread out through the course of 1
+LF-tick.</p>
+<blockquote>
+<p>LF BEST PRACTICE:</p>
+<p><strong>DO THIS</strong>:</p>
+<p>If your analysis requires single AP-tick accuracy in aligning AP and
+LF data from NP 1.0-like dual-band probes, do this:</p>
+<ul>
+<li><p>Acquire the data in AP full-band mode. Do that by selecting
+<code>OFF</code> for the AP filter setting in the IMRO editor.</p></li>
+<li><p>Don’t write out the hardware LF files. Do that in the
+<code>Save chans</code> dialog by giving a list of AP channels to save
+(+ Sync) e.g. <code>0:383,768</code> and uncheck the
+<code>Force LF</code> box.</p></li>
+<li><p>Use CatGT to extract LF from AP (in pass-1) using the
+downsampling factor of your choice (-ap2lf_dwnsmp).</p></li>
+</ul>
+<p><strong>WHY</strong>:</p>
+<ul>
+<li><p>The hardware generated LF data are not concurrently sampled.
+Rather, they are sampled in multiplex groups over the span of 1
+LF-tick.</p></li>
+<li><p>The LF pass through a single-pole hardware filter. That creates a
+phase shift relative to the AP data. The magnitude of that shift is not
+documented, nor has anyone published a prescription for reproducing the
+shift in software.</p></li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="change-log">Change Log</h2>
+<p>Version 5.8</p>
+<ul>
+<li>Permit ap2lf_dwnsmp range [1,30K/(2Flo)].</li>
+<li>Add sc_offsets edge0 table.</li>
+<li>Updated discussions of LF data handling.</li>
+</ul>
 <p>Version 5.7</p>
 <ul>
 <li>Rework AP2LF to fix phase issues.</li>

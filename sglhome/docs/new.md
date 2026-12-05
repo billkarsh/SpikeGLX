@@ -1,5 +1,9 @@
 # What's New On The Site?
 
+December 4, 2026
+
+* CatGT 5.8 (Improve LF handling).
+
 November 25, 2026
 
 * CatGT 5.7 (Rework AP2LF to fix phase issues).
