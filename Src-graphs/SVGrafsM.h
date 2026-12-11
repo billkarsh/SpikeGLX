@@ -134,9 +134,9 @@ public:
     void eraseGraphs();
     virtual void putSamps( vec_i16 &data, quint64 headCt ) = 0;
     virtual void updateRHSFlags() = 0;
-    virtual void updateProbe( bool /*shankMap*/, bool /*chanMap*/ )     {}
-    virtual void setAnatomyPP( const QString& /*elems*/, int /*sk*/ )   {}
-    virtual void getAnatomyPP( std::vector<QString>& velems, int ip )   {velems.clear();}
+    virtual void updateProbe( bool /*shankMap*/, bool /*chanMap*/ )         {}
+    virtual void setAnatomyPP( const QString& /*elems*/, int /*sk*/ )       {}
+    virtual void getAnatomyPP( std::vector<QString>& velems, int /*ip*/ )   {velems.clear();}
 
     virtual int chanCount()       const = 0;
     virtual int neurChanCount()   const = 0;

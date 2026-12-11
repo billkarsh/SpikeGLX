@@ -586,7 +586,7 @@ void GraphsWindow::installLeft( QSplitter *sp )
         if( vis )
             lW->showShanks();
 
-        for( int is = 0, ns = vAna.size(); is < ns; ++is )
+        for( int is = 0, ns = int(vAna.size()); is < ns; ++is )
             lW->setAnatomyPP( vAna[is], is );
 
         QMetaObject::invokeMethod(
@@ -655,7 +655,7 @@ bool GraphsWindow::installRight( QSplitter *sp )
                 if( vis )
                     rW->showShanks();
 
-                for( int is = 0, ns = vAna.size(); is < ns; ++is )
+                for( int is = 0, ns = int(vAna.size()); is < ns; ++is )
                     rW->setAnatomyPP( vAna[is], is );
 
                 QMetaObject::invokeMethod(
@@ -701,7 +701,7 @@ bool GraphsWindow::installRight( QSplitter *sp )
 
         sp->addWidget( w );
 
-        for( int is = 0, ns = vAna.size(); is < ns; ++is )
+        for( int is = 0, ns = int(vAna.size()); is < ns; ++is )
             rW->setAnatomyPP( vAna[is], is );
 
         return true;
