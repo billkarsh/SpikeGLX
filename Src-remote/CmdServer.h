@@ -118,8 +118,7 @@ private:
     void fetch( const QStringList &toks );
     void getStreamShankMap( const QStringList &toks );
     void niDOSet( QStringList toks );
-    void niWaveArm( const QStringList &toks );
-    void niWaveLoad( QStringList toks );
+    void niWaveLoadArm( QStringList toks );
     void niWaveStartStop( QStringList toks );
     void obxAOSet( QStringList toks );
     void obxWaveArm( const QStringList &toks );

@@ -1244,63 +1244,46 @@ void CmdWorker::niDOSet( QStringList toks )
 
 
 // Expected tok params:
-// 0) outChan string
-// 1) trigTerm string
+// 0) out_chan string
+// 1) wave_name string
+// 2) trig_term
+// 3) trig_mode
 //
-void CmdWorker::niWaveArm( const QStringList &toks )
+void CmdWorker::niWaveLoadArm( QStringList toks )
 {
-    if( toks.size() < 2 ) {
-        errMsg = "NIWVARM: Requires params {outChan, trigTerm}.";
+    if( toks.size() < 4 ) {
+        errMsg = "NIWVLOADARM: Requires params {out_chan, wave_name, trig_term, trig_mode}.";
         return;
     }
 
-    if( !okRunStarted( "NIWVARM" ) )
+    if( !okRunStarted( "NIWVLOADARM" ) )
         return;
 
-    errMsg = CStim::ni_wave_arm( toks[0], toks[1] );
-
-    if( !errMsg.isEmpty() )
-        errMsg = "NIWVARM: " + errMsg;
-}
-
-
-// Expected tok params:
-// 0) outChan string
-// 1) wave string
-// 2) loop Boolean 0/1.
-//
-void CmdWorker::niWaveLoad( QStringList toks )
-{
-    if( toks.size() < 3 ) {
-        errMsg = "NIWVLOAD: Requires params {outChan, wavename, loop}.";
-        return;
-    }
-
-    if( !okRunStarted( "NIWVLOAD" ) )
-        return;
-
-    QString outChan = toks.first();
+    QString out_chan = toks.first();
     toks.pop_front();
 
-    int loop = toks.last().toInt();
+    int trig_mode = toks.last().toInt();
     toks.pop_back();
 
-    errMsg = CStim::ni_wave_download_file(
-                outChan, toks.join( " " ).trimmed(), loop );
+    QString trig_term = toks.last();
+    toks.pop_back();
+
+    errMsg = CStim::ni_wave_download_file_arm(
+                out_chan, toks.join( " " ).trimmed(), trig_term, trig_mode );
 
     if( !errMsg.isEmpty() )
-        errMsg = "NIWVLOAD: " + errMsg;
+        errMsg = "NIWVLOADARM: " + errMsg;
 }
 
 
 // Expected tok params:
-// 0) outChan string
+// 0) out_chan string
 // 1) start Boolean 0/1.
 //
 void CmdWorker::niWaveStartStop( QStringList toks )
 {
     if( toks.size() < 2 ) {
-        errMsg = "NIWVSTSP: Requires params {outChan, start}.";
+        errMsg = "NIWVSTSP: Requires params {out_chan, start}.";
         return;
     }
 
@@ -2494,10 +2477,8 @@ bool CmdWorker::doCommand( const QString &cmd, const QStringList &toks )
         getStreamShankMap( toks );
     else if( cmd == "NIDOSET" )
         niDOSet( toks );
-    else if( cmd == "NIWVARM" )
-        niWaveArm( toks );
-    else if( cmd == "NIWVLOAD" )
-        niWaveLoad( toks );
+    else if( cmd == "NIWVLOADARM" )
+        niWaveLoadArm( toks );
     else if( cmd == "NIWVSTSP" )
         niWaveStartStop( toks );
     else if( cmd == "OBXAOSET" )

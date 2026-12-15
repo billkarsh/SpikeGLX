@@ -56,21 +56,20 @@ public:
 
 // NI waveplayer client
 
-    static QString ni_wave_download_file(
+    static QString ni_wave_download_file_arm(
         const QString   &outChan,
         const QString   &wave,
-        bool            loop );
+        const QString   &trigTerm,
+        int             trigMode );
 
 // NI waveplayer hardware
 
-    static QString ni_wave_download_buf(
+    static QString ni_wave_download_buf_arm(
         const QString   &outChan,
         const WaveMeta  &W,
         const qint16    *src,
-        bool            loop );
-    static QString ni_wave_arm(
-        const QString   &outChan,
-        const QString   &trigTerm );
+        const QString   &trigTerm,
+        int             trigMode );
     static QString ni_wave_start_stop(
         const QString   &outChan,
         bool            start );

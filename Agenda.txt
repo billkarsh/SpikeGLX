@@ -6,6 +6,7 @@
 + Qt 6.12.1.
 + Improve remote function dispatch.
 + Improve non-winOS compatibility.
++ ni_wave_load_arm() gets hardware retriggering.
 
 20261020
 --------

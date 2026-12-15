@@ -1087,10 +1087,11 @@ QString CStim::obx_set_AO( int istr, const QString &chn_vlt )
 /* NI waveplayer client ------------------------------------------- */
 /* ---------------------------------------------------------------- */
 
-QString CStim::ni_wave_download_file(
+QString CStim::ni_wave_download_file_arm(
     const QString   &outChan,
     const QString   &wave,
-    bool            loop )
+    const QString   &trigTerm,
+    int             trigMode )
 {
     WaveMeta    W;
     QString     err = W.readMetaFile( wave );
@@ -1115,24 +1116,31 @@ QString CStim::ni_wave_download_file(
     if( !err.isEmpty() )
         return err;
 
-    return ni_wave_download_buf( outChan, W, &buf[0], loop );
+    return ni_wave_download_buf_arm( outChan, W, &buf[0], trigTerm, trigMode );
 }
 
 /* ---------------------------------------------------------------- */
 /* NI waveplayer hardware ----------------------------------------- */
 /* ---------------------------------------------------------------- */
 
-QString CStim::ni_wave_download_buf(
+// outChan:     e.g. "dev/aoX"
+// trigTerm:    e.g. "/dev/pfiX"       -> hardware trigger
+//              if missing initial '/' -> software trigger
+// trigMode:    {0=loop, 1=one_shot, 2=hwr_retrigger}.
+//
+QString CStim::ni_wave_download_buf_arm(
     const QString   &outChan,
     const WaveMeta  &W,
     const qint16    *src,
-    bool            loop )
+    const QString   &trigTerm,
+    int             trigMode )
 {
 #ifdef HAVE_NIDAQmx
     ni_removeTask( outChan );
 
     TaskHandle  T;
     int32       nWritten;
+    bool        is_hardware_trig = trigTerm.startsWith( "/" );
 
     if( DAQmxErrChkNoJump( DAQmxCreateTask( "", &T ) )
      || DAQmxErrChkNoJump( DAQmxCreateAOVoltageChan(
@@ -1148,8 +1156,24 @@ QString CStim::ni_wave_download_buf(
                             "",
                             W.freq,
                             DAQmx_Val_Rising,
-                            (loop ? DAQmx_Val_ContSamps : DAQmx_Val_FiniteSamps),
+                            (trigMode == 0 ?
+                                DAQmx_Val_ContSamps :
+                                DAQmx_Val_FiniteSamps),
                             W.nsamp ) )
+     || ( is_hardware_trig &&
+            (
+                DAQmxErrChkNoJump( DAQmxCfgDigEdgeStartTrig(
+                                    T,
+                                    STR2CHR(trigTerm),
+                                    DAQmx_Val_Rising ) )
+            ||  DAQmxErrChkNoJump( DAQmxSetStartTrigRetriggerable(
+                                    T,
+                                    trigMode == 2 ) )
+            )
+        )
+     || ( !is_hardware_trig &&
+            DAQmxErrChkNoJump( DAQmxDisableStartTrig( T ) )
+        )
      || DAQmxErrChkNoJump( DAQmxWriteBinaryI16(
                             T,
                             W.nsamp,
@@ -1158,7 +1182,13 @@ QString CStim::ni_wave_download_buf(
                             DAQmx_Val_GroupByChannel,
                             src,
                             &nWritten,
-                            NULL ) ) ) {
+                            NULL ) )
+     || ( is_hardware_trig &&
+            DAQmxErrChkNoJump( DAQmxStartTask( T ) )
+        )
+     || ( !is_hardware_trig &&
+            DAQmxErrChkNoJump( DAQmxTaskControl( T, DAQmx_Val_Task_Commit ) )
+        ) ) {
 
         QString e = ni_getError();
         ni_destroyTask( T );
@@ -1170,50 +1200,8 @@ QString CStim::ni_wave_download_buf(
     Q_UNUSED( outChan )
     Q_UNUSED( W )
     Q_UNUSED( src )
-    Q_UNUSED( loop )
-#endif
-
-    return QString();
-}
-
-
-// outChan:  e.g. "dev/aoX"
-// trigTerm: e.g. "/dev/pfiX"       -> hardware trigger
-//           if missing initial '/' -> software trigger
-//
-QString CStim::ni_wave_arm(
-    const QString   &outChan,
-    const QString   &trigTerm )
-{
-#ifdef HAVE_NIDAQmx
-    TaskHandle  T = ni_outChan2task( outChan );
-
-    if( !T )
-        return QString("ni_wave_arm bad outChan '%1'.").arg( outChan );
-
-    if( trigTerm.startsWith( "/" ) ) {
-
-        if( DAQmxErrChkNoJump( DAQmxCfgDigEdgeStartTrig(
-                                T,
-                                STR2CHR(trigTerm),
-                                DAQmx_Val_Rising ) )
-        ||  DAQmxErrChkNoJump( DAQmxStartTask( T ) ) ) {
-
-            return ni_getError();
-        }
-    }
-    else {
-        if( DAQmxErrChkNoJump( DAQmxDisableStartTrig( T ) )
-        ||  DAQmxErrChkNoJump( DAQmxTaskControl(
-                                T,
-                                DAQmx_Val_Task_Commit ) ) ) {
-
-            return ni_getError();
-        }
-    }
-#else
-    Q_UNUSED( outChan )
     Q_UNUSED( trigTerm )
+    Q_UNUSED( trigMode )
 #endif
 
     return QString();
