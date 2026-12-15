@@ -1,5 +1,9 @@
 # What's New On The Site?
 
+December 14, 2026
+
+* CatGT 5.9 (Improve LF and extractor handling).
+
 December 4, 2026
 
 * CatGT 5.8 (Improve LF handling).
