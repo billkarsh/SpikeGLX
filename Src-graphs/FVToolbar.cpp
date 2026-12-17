@@ -105,7 +105,10 @@ FVToolbar::FVToolbar( FileViewerWindow *fv, int fType ) : fv(fv)
     ConnectUI( LVDC->m_spinBox, SIGNAL(valueChanged(double)), fv, SLOT(tbSetYScale(double)) );
 
     LVDC->m_checkBox->setChecked( fv->tbGetMagChkOn() );
-    connect( LVDC->m_checkBox, &QCheckBox::checkStateChanged, fv, &FileViewerWindow::tbSetMagChk );
+    if( fType <= fvLF )
+        LVDC->m_checkBox->hide();
+    else
+        connect( LVDC->m_checkBox, &QCheckBox::checkStateChanged, fv, &FileViewerWindow::tbSetMagChk );
 
     LV = new LVBut(
             "Ymag", "1",
