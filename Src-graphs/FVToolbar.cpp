@@ -67,7 +67,6 @@ FVToolbar::FVToolbar( FileViewerWindow *fv, int fType ) : fv(fv)
                 "Set window time span in seconds.\n"
                 "Tip: Scan faster with short span.",
                 QString("%1").arg( fv->tbGetxSpanSecs() ), this );
-
     LVD->m_spinBox->setDecimals( 3 );
     LVD->m_spinBox->setRange( .001, qMin( 30.0, fv->tbGetfileSecs() ) );
     LVD->m_spinBox->setSingleStep( 0.25 );
@@ -85,7 +84,6 @@ FVToolbar::FVToolbar( FileViewerWindow *fv, int fType ) : fv(fv)
     LVI = new LVE_int(
                 "Set graph height in pixels.",
                 QString("%1").arg( fv->tbGetyPix() ), this );
-
     LVI->m_spinBox->setMinimum( 4 );
     LVI->m_spinBox->setMaximum( 500 );
     ConnectUI( LVI->m_spinBox, SIGNAL(valueChanged(int)), fv, SLOT(tbSetYPix(int)) );
@@ -102,12 +100,10 @@ FVToolbar::FVToolbar( FileViewerWindow *fv, int fType ) : fv(fv)
     LVDC = new LVE_dbl_chk(
                 "Set vertical magnification factor.",
                 "1", "Apply To All", this );
-
     LVDC->m_spinBox->setRange( 0.0, 999.0 );
     LVDC->m_spinBox->setSingleStep( 0.25 );
     ConnectUI( LVDC->m_spinBox, SIGNAL(valueChanged(double)), fv, SLOT(tbSetYScale(double)) );
 
-    LVDC->m_checkBox->setObjectName( "applyall" );
     LVDC->m_checkBox->setChecked( fv->tbGetMagChkOn() );
     connect( LVDC->m_checkBox, &QCheckBox::checkStateChanged, fv, &FileViewerWindow::tbSetMagChk );
 
@@ -123,7 +119,6 @@ FVToolbar::FVToolbar( FileViewerWindow *fv, int fType ) : fv(fv)
     LVD = new LVE_dbl(
                 "Amplifier gain (read-only).",
                 "1", this );
-
     LVD->m_spinBox->setEnabled( false );
     LVD->m_spinBox->setDecimals( 3 );
     LVD->m_spinBox->setRange( 0.001, 1e6 );

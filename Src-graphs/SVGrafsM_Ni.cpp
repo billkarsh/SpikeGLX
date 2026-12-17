@@ -737,6 +737,7 @@ void SVGrafsM_Ni::loadSettings()
     set.navNChan    = settings.value( "navNChan", 32 ).toInt();
     set.bandSel     = settings.value( "bandSel", 0 ).toInt();
     set.sAveSel     = settings.value( "sAveSel", 0 ).toInt();
+    set.magChkOn    = settings.value( "magChkOn", true ).toBool();
     set.blChkOn     = true;
     set.tnChkOn     = settings.value( "tnChkOn", false ).toBool();
     set.txChkOn     = settings.value( "txChkOn", false ).toBool();
@@ -763,6 +764,7 @@ void SVGrafsM_Ni::saveSettings() const
     settings.setValue( "navNChan", set.navNChan );
     settings.setValue( "bandSel", set.bandSel );
     settings.setValue( "sAveSel", set.sAveSel );
+    settings.setValue( "magChkOn", set.magChkOn );
     settings.setValue( "tnChkOn", set.tnChkOn );
     settings.setValue( "txChkOn", set.txChkOn );
     settings.setValue( "binMaxOn", set.binMaxOn );

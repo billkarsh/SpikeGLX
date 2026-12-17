@@ -8,6 +8,7 @@
 + Improve non-winOS compatibility.
 + ni_wave_load_arm() gets hardware retriggering.
 + FileViewer: Indep aux channel scaling.
++ Graphs: Indep aux channel scaling.
 
 20261020
 --------

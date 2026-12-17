@@ -989,6 +989,7 @@ void SVGrafsM_ImR::loadSettings()
     set.navNChan    = settings.value( "navNChan", 32 ).toInt();
     set.bandSel     = 1;
     set.sAveSel     = settings.value( "sAveSel", 4 ).toInt();
+    set.magChkOn    = true;
     set.blChkOn     = settings.value( "blChkOn", true ).toBool();
     set.tnChkOn     = false;
     set.txChkOn     = false;

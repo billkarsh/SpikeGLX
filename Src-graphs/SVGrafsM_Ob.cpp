@@ -534,6 +534,7 @@ void SVGrafsM_Ob::loadSettings()
     set.navNChan    = settings.value( "navNChan", 32 ).toInt();
     set.bandSel     = 0;
     set.sAveSel     = 0;
+    set.magChkOn    = settings.value( "magChkOn", true ).toBool();
     set.blChkOn     = true;
     set.tnChkOn     = false;
     set.txChkOn     = settings.value( "txChkOn", false ).toBool();
@@ -557,6 +558,7 @@ void SVGrafsM_Ob::saveSettings() const
     settings.setValue( "clr0", clrToString( set.clr0 ) );
     settings.setValue( "clr1", clrToString( set.clr1 ) );
     settings.setValue( "navNChan", set.navNChan );
+    settings.setValue( "magChkOn", set.magChkOn );
     settings.setValue( "txChkOn", set.txChkOn );
     settings.setValue( "binMaxOn", set.binMaxOn );
     settings.setValue( "usrOrder", set.usrOrder );

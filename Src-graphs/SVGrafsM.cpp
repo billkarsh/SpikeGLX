@@ -1,6 +1,7 @@
 
 #include "Util.h"
 #include "MainApp.h"
+#include "ConfigCtl.h"
 #include "Run.h"
 #include "DAQ.h"
 #include "GraphsWindow.h"
@@ -12,6 +13,8 @@
 #include "Biquad.h"   // IWYU pragma: keep
 #include "ColorTTLCtl.h"
 
+#include <QRegularExpression>
+#include <QSettings>
 #include <QStatusBar>
 #include <QVBoxLayout>
 
@@ -204,6 +207,7 @@ void SVGrafsM::init( SVToolsM *tb )
     ic2iy.fill( -1 );
     mySort_ig2ic();
     initGraphs();
+    magSaveRestore( false );
     myInit();
 
     pageChange( 0 );
@@ -253,6 +257,13 @@ SVGrafsM::~SVGrafsM()
 /* Public --------------------------------------------------------- */
 /* ---------------------------------------------------------------- */
 
+void SVGrafsM::setDeleting()
+{
+    magSaveRestore( true );
+    is_gw = false;
+}
+
+
 void SVGrafsM::eraseGraphs()
 {
     QMutexLocker    ml( &drawMtx );
@@ -260,6 +271,12 @@ void SVGrafsM::eraseGraphs()
 
     for( int ic = 0, nC = chanCount(); ic < nC; ++ic )
         ic2Y[ic].erase();
+}
+
+
+bool SVGrafsM::isMagChkOn() const
+{
+    return (js <= jsOB ? set.magChkOn : true);
 }
 
 
@@ -300,7 +317,10 @@ void SVGrafsM::showShanks()
 
 void SVGrafsM::closeShanks( bool force )
 {
-    saveSettings();
+    {
+        QMutexLocker    ml( &drawMtx );
+        saveSettings();
+    }
 
     if( shankCtl && (force || shankCtl->isVisible()) )
         shankCtl->close();
@@ -309,10 +329,11 @@ void SVGrafsM::closeShanks( bool force )
 
 void SVGrafsM::nchanChanged( int val, int first )
 {
-    drawMtx.lock();
-    set.navNChan = val;
-    saveSettings();
-    drawMtx.unlock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        set.navNChan = val;
+        saveSettings();
+    }
 
     pageChange( first );
     selectChan( selected );
@@ -358,15 +379,15 @@ void SVGrafsM::toggleMaximized()
 
 void SVGrafsM::graphSecsChanged( double d )
 {
-    drawMtx.lock();
-    set.secs = d;
-
-    theX->dataMtx.lock();
-    setGraphTimeSecs();
-    theX->dataMtx.unlock();
-
-    saveSettings();
-    drawMtx.unlock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        set.secs = d;
+        {
+            QMutexLocker    ml2( &theX->dataMtx );
+            setGraphTimeSecs();
+        }
+        saveSettings();
+    }
 
     theM->update();
 }
@@ -374,19 +395,34 @@ void SVGrafsM::graphSecsChanged( double d )
 
 void SVGrafsM::graphYScaleChanged( double d )
 {
+    bool    _applyAll = isMagChkOn();
+
     {
         QMutexLocker    ml( &drawMtx );
-        QMutexLocker    ml2( &theX->dataMtx );
-        ic2Y[selected].yscl = d;
+        {
+            QMutexLocker    ml2( &theX->dataMtx );
+            ic2Y[selected].yscl = d;
+        }
+        if( _applyAll )
+           saveSettings();
     }
 
-#if 1
-// new
-    applyAll();
-#else
-// old
-    theM->update();
-#endif
+    if( _applyAll )
+        applyAll();
+    else
+        theM->update();
+}
+
+
+void SVGrafsM::graphSetMagChk( Qt::CheckState state )
+{
+    QMutexLocker    ml( &drawMtx );
+    switch( js ) {
+        case jsOB:
+        case jsNI: set.magChkOn = (state == Qt::Checked); break;
+        default: return;
+    }
+    saveSettings();
 }
 
 
@@ -418,28 +454,25 @@ void SVGrafsM::applyAll()
 {
 // Copy settings to like usrType.
 
-    drawMtx.lock();
-    theX->dataMtx.lock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        {
+            QMutexLocker    ml2( &theX->dataMtx );
+            const MGraphY   &Y = ic2Y[selected];
+            for( int ic = 0, nC = (int)ic2Y.size(); ic < nC; ++ic ) {
+                if( ic2Y[ic].usrType == Y.usrType )
+                    ic2Y[ic].yscl = Y.yscl;
+            }
 
-    const MGraphY   &Y = ic2Y[selected];
-
-    for( int ic = 0, nC = (int)ic2Y.size(); ic < nC; ++ic ) {
-
-        if( ic2Y[ic].usrType == Y.usrType )
-            ic2Y[ic].yscl = Y.yscl;
+            if( !Y.usrType )
+                set.yscl0 = Y.yscl;
+            else if( Y.usrType == 1 )
+                set.yscl1 = Y.yscl;
+            else
+                set.yscl2 = Y.yscl;
+        }
+        saveSettings();
     }
-
-    theX->dataMtx.unlock();
-
-    if( !Y.usrType )
-        set.yscl0 = Y.yscl;
-    else if( Y.usrType == 1 )
-        set.yscl1 = Y.yscl;
-    else
-        set.yscl2 = Y.yscl;
-
-    saveSettings();
-    drawMtx.unlock();
 
     theM->update();
 }
@@ -447,23 +480,22 @@ void SVGrafsM::applyAll()
 
 void SVGrafsM::blChkClicked( bool checked )
 {
-    drawMtx.lock();
+    QMutexLocker    ml( &drawMtx );
     set.blChkOn = checked;
-    theX->dataMtx.lock();
-    theX->drawBaseLines = checked;
-    theX->dataMtx.unlock();
+    {
+        QMutexLocker    ml2( &theX->dataMtx );
+        theX->drawBaseLines = checked;
+    }
     saveSettings();
-    drawMtx.unlock();
 }
 
 
 void SVGrafsM::tnChkClicked( bool checked )
 {
-    drawMtx.lock();
+    QMutexLocker    ml( &drawMtx );
     set.tnChkOn = checked;
     Tn.setChecked( checked );
     saveSettings();
-    drawMtx.unlock();
 }
 
 
@@ -478,10 +510,11 @@ void SVGrafsM::txChkClicked( bool checked )
 
 void SVGrafsM::binMaxChkClicked( bool checked )
 {
-    drawMtx.lock();
-    set.binMaxOn = checked;
-    saveSettings();
-    drawMtx.unlock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        set.binMaxOn = checked;
+        saveSettings();
+    }
 
     eraseGraphs();
 }
@@ -572,17 +605,97 @@ QColor SVGrafsM::clrFromString( QString s ) const
 }
 
 
+void SVGrafsM::magSaveRestore( bool save )
+{
+    if( isMagChkOn() )
+        return;
+
+    QString fname;
+    int     nAna = analogChanCount() - neurChanCount();
+
+    if( !nAna )
+        return;
+
+    switch( js ) {
+        case jsOB:
+        {
+            const CimCfg::ImProbeTable  &T  = mainApp()->cfgCtl()->prbTab;
+            const CimCfg::ImProbeDat    &P  = T.get_iOneBox( p.im.obx_istr2isel( ip ) );
+            fname = QString("fvw_ob_%1").arg( T.slot2Vers[P.adr.slot].bscsn );
+        }
+            break;
+        case jsNI:
+            fname = QString("fvw_ni_%1").arg( p.ni.dev1 );
+            break;
+        default:
+            return;
+    }
+
+    STDSETTINGS( S, fname );
+    S.beginGroup( "Analog_Mags" );
+
+// im type: {0=AP, 1=LF, 2=SY}
+// ob type: {      1=AN, 2=DG}
+// ni type: {0=NU, 1=AN, 2=DG}
+
+    if( save ) {
+
+        QString sMags, m0;
+        bool    diff = false;
+
+        for( int ig = 0, nG = (int)ic2Y.size(); ig < nG; ++ig ) {
+            if( ic2Y[ig].usrType == 1 ) {
+                QString m = QString("%1").arg( ic2Y[ig].yscl );
+                if( m0.isEmpty() )
+                    sMags = m0 = m;
+                else {
+                    sMags += " " + m;
+                    if( m != m0 )
+                        diff = true;
+                }
+            }
+        }
+
+        if( diff ) {
+            S.setValue( "nMags", nAna );
+            S.setValue( "sMags", sMags.trimmed() );
+        }
+    }
+    else {
+        QString sMags;
+        int     nMags = S.value( "nMags", 0 ).toInt();
+
+        if( nMags == nAna ) {
+            sMags = S.value( "sMags", "" ).toString();
+            QStringList sl = sMags.split(
+                                    QRegularExpression("\\s+"),
+                                    Qt::SkipEmptyParts );
+            if( sl.size() == nAna ) {
+                int im = 0;
+                for( int ig = 0, nG = (int)ic2Y.size(); ig < nG; ++ig ) {
+                    if( ic2Y[ig].usrType == 1 )
+                        ic2Y[ig].yscl = sl[im++].toDouble();
+                }
+            }
+        }
+    }
+
+    S.endGroup();
+}
+
+
 void SVGrafsM::setSorting( bool userSorted )
 {
     if( maximized >= 0 )
         toggleMaximized();
 
-    drawMtx.lock();
-    set.usrOrder = userSorted;
-    mySort_ig2ic();
-    externUpdateTimes = true;
-    saveSettings();
-    drawMtx.unlock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        set.usrOrder = userSorted;
+        mySort_ig2ic();
+        externUpdateTimes = true;
+        saveSettings();
+    }
 
     ensureSelectionVisible();
 

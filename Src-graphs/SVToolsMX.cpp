@@ -42,6 +42,7 @@ void SVToolsMX::init()
     LVBut           *LV;
     LVE_chk         *LVC;
     LVE_dbl         *LVD;
+    LVE_dbl_chk     *LVDC;
     LVE_cb          *LVB;
     QPushButton     *B;
     QAction         *A;
@@ -90,7 +91,6 @@ void SVToolsMX::init()
     LVD = new LVE_dbl(
                 "Set graph time span in seconds.",
                 "1", this );
-
     LVD->m_spinBox->installEventFilter( gr->getGWWidget() );
     LVD->m_spinBox->setDecimals( 3 );
     LVD->m_spinBox->setRange( .001, 30.0 );
@@ -106,19 +106,24 @@ void SVToolsMX::init()
 
 // Yscale
 
-    LVD = new LVE_dbl(
+    LVDC = new LVE_dbl_chk(
                 "Set graph vertical magnification factor.",
-                "1", this );
+                "1", "Apply To All", this );
+    LVDC->m_spinBox->installEventFilter( gr->getGWWidget() );
+    LVDC->m_spinBox->setRange( 0.0, 999.0 );
+    LVDC->m_spinBox->setSingleStep( 0.25 );
+    ConnectUI( LVDC->m_spinBox, SIGNAL(valueChanged(double)), gr, SLOT(graphYScaleChanged(double)) );
 
-    LVD->m_spinBox->installEventFilter( gr->getGWWidget() );
-    LVD->m_spinBox->setRange( 0.0, 999.0 );
-    LVD->m_spinBox->setSingleStep( 0.25 );
-    ConnectUI( LVD->m_spinBox, SIGNAL(valueChanged(double)), gr, SLOT(graphYScaleChanged(double)) );
+    LVDC->m_checkBox->setChecked( gr->isMagChkOn() );
+    if( gr->isImec() )
+        LVDC->m_checkBox->hide();
+    else
+        connect( LVDC->m_checkBox, &QCheckBox::checkStateChanged, gr, &SVGrafsM::graphSetMagChk );
 
     LV = new LVBut(
             "Y", "1",
             LVBUT_STYLE, LVLBL_STYLE, LVVAL_STYLE,
-            LVD, this );
+            LVDC, this );
     LV->setObjectName( "yspin" );
     addWidget( LV );
 

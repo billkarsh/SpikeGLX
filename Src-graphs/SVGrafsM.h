@@ -50,7 +50,8 @@ protected:
         int     navNChan,
                 bandSel,    // {0=off, 1=AP, 2=LF, 3=AP+LF}
                 sAveSel;    // {0=off, 1=lcl, 2=lcl', 3=gbl, 4=dmx}
-        bool    blChkOn,
+        bool    magChkOn,
+                blChkOn,
                 tnChkOn,
                 txChkOn,
                 binMaxOn,
@@ -127,7 +128,7 @@ public:
     void init( SVToolsM *tb );
     virtual ~SVGrafsM();
 
-    void setDeleting()      {is_gw = false;}
+    void setDeleting();
     QWidget *getGWWidget()  {return (QWidget*)gw;}
     MGraphX *getTheX()      {return theX;}
 
@@ -147,6 +148,7 @@ public:
     int  curSel()           const   {return selected;}
     int  curBandSel()       const   {return set.bandSel;}
     int  curSAveSel()       const   {return set.sAveSel;}
+    bool isMagChkOn()       const;
     bool isBlChkOn()        const   {return set.blChkOn;}
     bool isTnChkOn()        const   {return set.tnChkOn;}
     bool isTxChkOn()        const   {return set.txChkOn;}
@@ -176,6 +178,7 @@ public slots:
     void toggleMaximized();
     void graphSecsChanged( double d );
     void graphYScaleChanged( double d );
+    void graphSetMagChk( Qt::CheckState state );
     void showColorDialog();
     void applyAll();
     void blChkClicked( bool checked );
@@ -218,6 +221,7 @@ protected:
 
     virtual void loadSettings() = 0;
     virtual void saveSettings() const = 0;
+    void magSaveRestore( bool save );
 
     void setSorting( bool userSorted );
     void selectChan( int ic );
