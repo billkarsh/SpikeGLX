@@ -372,7 +372,6 @@ void FileViewerWindow::SaveAll::loadSettings( QSettings &S, double minSpan )
     fPageKey        = S.value( "fPageKey", 0.5 ).toDouble();
     fOffset         = 0;
     xSpan           = S.value( "xSpan", 4.0 ).toDouble();
-    ySclAux         = S.value( "ySclAux", 1.0 ).toDouble();
     nDivs           = 1;    // S.value( "nDivs", 4 ).toInt();
     sortUserOrder   = S.value( "sortUserOrder", false ).toBool();
     manualUpdate    = S.value( "manualUpdate", false ).toBool();
@@ -395,7 +394,6 @@ void FileViewerWindow::SaveAll::saveSettings( QSettings &S ) const
     S.setValue( "fArrowKey", fArrowKey );
     S.setValue( "fPageKey", fPageKey );
     S.setValue( "xSpan", xSpan );
-    S.setValue( "ySclAux", ySclAux );
     S.setValue( "nDivs", qMax( nDivs, 1 ) );
     S.setValue( "sortUserOrder", sortUserOrder );
     S.setValue( "manualUpdate", manualUpdate );
@@ -448,6 +446,7 @@ void FileViewerWindow::SaveIm::saveSettings( QSettings &S, int fType ) const
 void FileViewerWindow::SaveOb::loadSettings( QSettings &S )
 {
     S.beginGroup( "FileViewer_Obx" );
+    ySclAux  = S.value( "ySclAux", 1.0 ).toDouble();
     yPix     = S.value( "yPix", 100 ).toInt();
     binMax   = S.value( "binMax", 0 ).toInt();
     magChkOn = S.value( "magChkOn", true ).toBool();
@@ -462,6 +461,7 @@ void FileViewerWindow::SaveOb::loadSettings( QSettings &S )
 void FileViewerWindow::SaveOb::saveSettings( QSettings &S ) const
 {
     S.beginGroup( "FileViewer_Obx" );
+    S.setValue( "ySclAux", ySclAux );
     S.setValue( "yPix", qMax( yPix, 4 ) );
     S.setValue( "binMax", binMax );
     S.setValue( "magChkOn", magChkOn );
@@ -474,6 +474,7 @@ void FileViewerWindow::SaveNi::loadSettings( QSettings &S )
 {
     S.beginGroup( "FileViewer_Nidq" );
     ySclNeu  = S.value( "ySclNeu", 1.0 ).toDouble();
+    ySclAux  = S.value( "ySclAux", 1.0 ).toDouble();
     yPix     = S.value( "yPix", 100 ).toInt();
     bandSel  = S.value( "bandSel", 0 ).toInt();
     sAveSel  = S.value( "sAveSel", 0 ).toInt();
@@ -492,6 +493,7 @@ void FileViewerWindow::SaveNi::saveSettings( QSettings &S ) const
 {
     S.beginGroup( "FileViewer_Nidq" );
     S.setValue( "ySclNeu", ySclNeu );
+    S.setValue( "ySclAux", ySclAux );
     S.setValue( "yPix", qMax( yPix, 4 ) );
     S.setValue( "bandSel", bandSel );
     S.setValue( "sAveSel", sAveSel );
@@ -1418,39 +1420,24 @@ void FileViewerWindow::tbSetYScale( double d )
 
     updateNDivText();
 
-    QCheckBox   *C = findChild<QCheckBox*>( "applyall" );
-
-    if( C ) {
-        bool    b = C->isChecked();
-        switch( fType ) {
-            case fvOB: sav.ob.magChkOn = b; break;
-            case fvNI: sav.ni.magChkOn = b; break;
-            default: break;
-        }
-        if( !b ) {
-            saveSettings();
-            mscroll->theM->update();
-            return;
-        }
+    if( !tbGetMagChkOn() ) {
+        saveSettings();
+        mscroll->theM->update();
+        return;
     }
 
     tbApplyAll();
 }
 
 
-void FileViewerWindow::tbSetMagChk()
+void FileViewerWindow::tbSetMagChk( Qt::CheckState state )
 {
-    QCheckBox   *C = findChild<QCheckBox*>( "applyall" );
-
-    if( C ) {
-        bool b = C->isChecked();
-        switch( fType ) {
-            case fvOB: sav.ob.magChkOn = b; break;
-            case fvNI: sav.ni.magChkOn = b; break;
-            default: return;
-        }
-        saveSettings();
+    switch( fType ) {
+        case fvOB: sav.ob.magChkOn = (state == Qt::Checked); break;
+        case fvNI: sav.ni.magChkOn = (state == Qt::Checked); break;
+        default: return;
     }
+    saveSettings();
 }
 
 
@@ -1603,13 +1590,13 @@ void FileViewerWindow::tbApplyAll()
             break;
         case fvOB:
             if( type == 1 )
-                sav.all.ySclAux = yScale;
+                sav.ob.ySclAux = yScale;
             break;
         case fvNI:
             if( type == 0 )
                 sav.ni.ySclNeu = yScale;
             else if( type == 1 )
-                sav.all.ySclAux = yScale;
+                sav.ni.ySclAux = yScale;
             break;
     }
 
@@ -3115,7 +3102,7 @@ void FileViewerWindow::initGraphs()
                     ++nAnaChans;
                 }
                 else
-                    Y.yscl      = sav.all.ySclAux;
+                    Y.yscl = 1.0;
                 break;
             case fvLF:
                 Y.usrType = df->origID2Type( C );
@@ -3126,11 +3113,11 @@ void FileViewerWindow::initGraphs()
                     ++nAnaChans;
                 }
                 else
-                    Y.yscl      = sav.all.ySclAux;
+                    Y.yscl = 1.0;
                 break;
             case fvOB:
                 Y.usrType   = df->origID2Type( C );
-                Y.yscl      = sav.all.ySclAux;
+                Y.yscl      = sav.ob.ySclAux;
                 if( Y.usrType == 1 )
                     ++nAnaChans;
                 break;
@@ -3143,7 +3130,7 @@ void FileViewerWindow::initGraphs()
                     ++nAnaChans;
                 }
                 else {
-                    Y.yscl = sav.all.ySclAux;
+                    Y.yscl = sav.ni.ySclAux;
                     if( Y.usrType == 1 )
                         ++nAnaChans;
                 }
@@ -3267,14 +3254,16 @@ void FileViewerWindow::magSaveRestore( bool save )
         QString sMags, m0;
         bool    diff = false;
 
-        sMags = m0 = QString("%1").arg( grfY[0].yscl );
-
-        for( int ig = 1, nG = (int)grfParams.size(); ig < nG; ++ig ) {
+        for( int ig = 0, nG = (int)grfParams.size(); ig < nG; ++ig ) {
             if( grfY[ig].usrType == 1 ) {
                 QString m = QString("%1").arg( grfY[ig].yscl );
-                sMags += " " + m;
-                if( m != m0 )
-                    diff = true;
+                if( m0.isEmpty() )
+                    sMags = m0 = m;
+                else {
+                    sMags += " " + m;
+                    if( m != m0 )
+                        diff = true;
+                }
             }
         }
 

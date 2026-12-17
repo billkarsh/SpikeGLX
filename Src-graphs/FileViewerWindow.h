@@ -183,8 +183,7 @@ private:
         double  fArrowKey,
                 fPageKey,
                 fOffset,
-                xSpan,
-                ySclAux;
+                xSpan;
         int     nDivs;
         bool    sortUserOrder,
                 manualUpdate;
@@ -211,6 +210,7 @@ private:
     };
 
     struct SaveOb {
+        double  ySclAux;
         int     yPix,
                 binMax;     // {0=Off, 1=slow, 2=fast, 3=faster}
         bool    magChkOn,
@@ -221,7 +221,8 @@ private:
     };
 
     struct SaveNi {
-        double  ySclNeu;
+        double  ySclNeu,
+                ySclAux;
         int     yPix,
                 bandSel,    // {0=off, 1=AP, 2=LF}
                 sAveSel,    // {0=off, 1=lcl, 2=lcl', 3=gbl, 4=dmx}
@@ -357,7 +358,9 @@ public:
             switch( fType ) {
                 case fvAP: return sav.im.ySclAp;
                 case fvLF: return sav.im.ySclLf;
-                default:   return sav.all.ySclAux;
+                case fvOB: return sav.ob.ySclAux;
+                case fvNI: return sav.ni.ySclAux;
+                default:   return 1.0;
             }
         }
     bool tbGetMagChkOn() const
@@ -442,7 +445,7 @@ public slots:
     void tbSetXScale( double d );
     void tbSetYPix( int n );
     void tbSetYScale( double d );
-    void tbSetMagChk();
+    void tbSetMagChk( Qt::CheckState state );
     void tbSetMuxGain( double d );
     void tbSetNDivs( int n );
     void tbTnClicked( bool b );
