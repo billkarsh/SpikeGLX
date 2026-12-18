@@ -44,7 +44,7 @@ void SOGraph::addWave( const float *src, qint64 sampIdx )
 
         // pop oldest?
 
-        if( wn > 0 && (-sampIdx - wring[whead].tstamp)/sRate >= RETIRESECS ) {
+        if( wn > 0 && (-sampIdx - wring[whead].ismp)/sRate >= RETIRESECS ) {
 
             whead = (whead + 1) % NWAV;
             --wn;
@@ -57,7 +57,7 @@ void SOGraph::addWave( const float *src, qint64 sampIdx )
         int cursor = (whead + wn) % NWAV,
             newlen = qMin( wn + 1, NWAV );
 
-        wring[cursor].tstamp = sampIdx;
+        wring[cursor].ismp = sampIdx;
         memcpy( wring[cursor].y, src, NPNT*sizeof(float) );
 
         whead = (whead + wn + 1 - newlen) % NWAV;
@@ -177,8 +177,8 @@ double SOGraph::rate()
     if( wn >= 2 ) {
 
         for( int iw = 1; iw < wn; ++iw ) {
-            rate += wring[(whead + iw)%NWAV].tstamp -
-                    wring[(whead + iw-1)%NWAV].tstamp;
+            rate += wring[(whead + iw)%NWAV].ismp -
+                    wring[(whead + iw-1)%NWAV].ismp;
         }
 
         rate = (wn - 1) * sRate / rate;

@@ -21,7 +21,7 @@ class SOGraph : public QOpenGLWidget, protected QOpenGLFunctions
 
 private:
     struct Wave {
-        qint64  tstamp;
+        qint64  ismp;
         float   y[NPNT];
     };
 
