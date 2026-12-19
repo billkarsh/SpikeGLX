@@ -626,7 +626,7 @@ static void test1()
 //=================================================================
 // Experiment to seek NO_LOCK errors.
 #if 0
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 #include <QRandomGenerator>
 static void test1()
 {
@@ -859,7 +859,7 @@ static void test1()
 //=================================================================
 // Experiment to test opto_getAttens.
 #if 0
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 using namespace Neuropixels;
 static QString makeErrorString( NP_ErrorCode err )
 {

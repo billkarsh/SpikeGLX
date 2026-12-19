@@ -4,7 +4,7 @@
 #ifdef HAVE_IMEC
 
 #include "CimAcq.h"
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 #include "CAR.h"
 
 class CimAcqImec;

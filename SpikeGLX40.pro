@@ -127,7 +127,7 @@ win32 {
 #   "QMAKE_LFLAGS += -Wl,--large-address-aware"
 
     contains(DEFINES, HAVE_IMEC) {
-        QMAKE_LIBDIR += $${_PRO_FILE_PWD_}/IMEC
+        QMAKE_LIBDIR += $${_PRO_FILE_PWD_}/IMEC/API4
         contains(QT_ARCH, x86_64) {
             LIBS += -lNeuropixAPI_x64_4_1_3
         }

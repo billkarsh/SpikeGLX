@@ -9,7 +9,7 @@
 #include "SignalBlocker.h"
 
 #ifdef HAVE_IMEC
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 using namespace Neuropixels;
 #else
 #pragma message("*** Message to self: Building simulated IMEC version ***")

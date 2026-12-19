@@ -3,7 +3,7 @@
 
 #ifdef HAVE_IMEC
 
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 
 #include <QDialog>
 

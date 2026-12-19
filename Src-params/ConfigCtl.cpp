@@ -13,7 +13,7 @@
 #include "SignalBlocker.h"
 
 #ifdef HAVE_IMEC
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 using namespace Neuropixels;
 #else
 #define TIP_REF 1

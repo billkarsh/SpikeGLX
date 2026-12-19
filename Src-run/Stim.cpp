@@ -7,7 +7,7 @@
 #include "Subset.h"
 
 #ifdef HAVE_IMEC
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 using namespace Neuropixels;
 #endif
 

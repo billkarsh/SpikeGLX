@@ -3,7 +3,7 @@
 
 #include "ui_IMFirmDlg.h"
 
-#include "IMEC/NeuropixAPI.h"
+#include "IMEC/API4/NeuropixAPI.h"
 using namespace Neuropixels;
 
 #include "IMROTbl.h"
