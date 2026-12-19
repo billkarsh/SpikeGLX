@@ -1198,8 +1198,11 @@ QString CimCfg::ImProbeTable::whosChecked( QTableWidget *T, bool b_hssn ) const
         // hssn
         // ----
 
-        if( b_hssn && get_kTblEntry( i ).hspn.isEmpty() )
+        if( b_hssn ) {
+            const ImProbeDat    &P = get_kTblEntry( i );
+            if( P.hspn.isEmpty() && P.pn != "obx" )
             continue;
+        }
 
         // ----
         // Enab
@@ -3391,7 +3394,9 @@ bool CimCfg::ftdiCheck( QString &msg, bool usbInTbl )
 
     if( !isDrv ) {
         if( usbInTbl )
-            msg = "Can't find FTDI driver: Check OneBox power.";
+            msg =
+            QString("Can't find FTDI driver [%1.%2.%3]. Check OneBox power.")
+            .arg( req.vmajor ).arg( req.vminor ).arg( req.vbuild );
         else {
             msg =
             QString("To use OneBox: power on, install FTDI driver %1.%2.%3")
