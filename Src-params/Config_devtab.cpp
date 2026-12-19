@@ -677,6 +677,9 @@ runDialog:
 
 // Save key, prettied(val) pairs
 
+    pnval.clear();
+    snval.clear();
+
     foreach( int ip, vP ) {
         const CimCfg::ImProbeDat    &P = T.get_iProbe( ip );
         pnval += QString(",%1").arg( P.pn );

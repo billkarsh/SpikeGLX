@@ -10,6 +10,7 @@
 + FileViewer: Indep aux channel scaling.
 + Graphs: Indep aux channel scaling.
 + Detect: OK list includes OneBoxes.
++ Detect: Fix passive parts dialog.
 
 20261020
 --------
