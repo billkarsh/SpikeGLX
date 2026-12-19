@@ -194,7 +194,7 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
 // ---------------------
 
     std::vector<float>  ybuf( ntpts ),  // append en masse
-                        ybuf2( tsp.pDo ? ntpts : 0 );
+                        ybuf2( ntpts );
     std::vector<qint16> wrk( ntpts );
 
     theX->dataMtx.lock();
@@ -235,6 +235,7 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
 
             ny = (ntpts + dwnSmp - 1) / dwnSmp;
             memset( &ybuf[0], 0, ntpts * sizeof(float) );
+            memset( &ybuf2[0], 0, ntpts * sizeof(float) );
 
             if( !(tsp.nDo || tsp.pDo) || !E.sns.shankMap.e[ic].u )
                 goto putData;
@@ -343,7 +344,6 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
             if( tsp.pDo ) {
 
                 ic2Y[ic].rasFlags |= 2;
-                memset( &ybuf2[0], 0, ntpts * sizeof(float) );
 
                 float   Vscl = i2uV / tsp.pMax;
 
@@ -431,9 +431,7 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
 
 putData:
         ic2Y[ic].yval.putData( &ybuf[0], ny );
-
-        if( ic2Y[ic].rasFlags & 2 )
-            ic2Y[ic].yval2.putData( &ybuf2[0], ny );
+        ic2Y[ic].yval2.putData( &ybuf2[0], ny );
     }
 
 // -----------------------
