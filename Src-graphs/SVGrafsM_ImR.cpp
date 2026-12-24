@@ -946,12 +946,12 @@ void SVGrafsM_ImR::rasMouseOverMsg( QString &msg, int ic ) const
 
     QMutexLocker    ml( &drawMtx );
     msg = QString(
-        "%1  N(-uV) [%2, %3] P(uV) [%4, %5]")
+        "%1  Nrng(-uV)=[ %2, %3 ]  Prng(uV)=[ %4, %5 ]")
         .arg( myChanName( ic ) )
-        .arg( (stat.nmax == 0 ? 0 : stat.nmin * -i2uV), 0, 'f', 3 )
-        .arg( (stat.nmax == 0 ? 0 : stat.nmax * -i2uV), 0, 'f', 3 )
-        .arg( (stat.pmax == 0 ? 0 : stat.pmin * i2uV), 0, 'f', 3 )
-        .arg( (stat.pmax == 0 ? 0 : stat.pmax * i2uV), 0, 'f', 3 );
+        .arg( (stat.nmax == 0 ? 0 : stat.nmin * -i2uV), 0, 'f', 0 )
+        .arg( (stat.nmax == 0 ? 0 : stat.nmax * -i2uV), 0, 'f', 0 )
+        .arg( (stat.pmax == 0 ? 0 : stat.pmin * i2uV), 0, 'f', 0 )
+        .arg( (stat.pmax == 0 ? 0 : stat.pmax * i2uV), 0, 'f', 0 );
 }
 
 
