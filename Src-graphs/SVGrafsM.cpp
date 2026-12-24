@@ -180,7 +180,8 @@ void SVGrafsM::init( SVToolsM *tb )
     int n = chanCount();
 
     ic2Y.resize( n );
-    ic2stat.resize( n );
+    if( !isRaster() )
+        ic2stat.resize( n );
     ic2iy.resize( n );
     ig2ic.resize( n );
 
@@ -548,25 +549,26 @@ void SVGrafsM::myMouseOverGraph( double x, double y, int iy )
         return;
     }
 
-    double      vmax, mean, rms, stdev;
     QString     msg;
-    const char  *unit;
 
     if( ic < analogChanCount() ) {
 
-        // analog readout
-
-        computeGraphMouseOverVars( ic, y, vmax, mean, stdev, rms, unit );
-
-        msg = QString(
-            "%1  Y= %2 / %3 %4 -- {mean, rms, stdv} %4: {%5, %6, %7}")
-            .arg( myChanName( ic ) )
-            .arg( y, 0, 'f', 3 )
-            .arg( vmax, 0, 'f', 3 )
-            .arg( unit )
-            .arg( mean, 0, 'f', 3 )
-            .arg( rms, 0, 'f', 3 )
-            .arg( stdev, 0, 'f', 3 );
+        if( isRaster() )
+            rasMouseOverMsg( msg, ic );
+        else {
+            double      vmax, mean, rms, stdev;
+            const char  *unit;
+            computeGraphMouseOverVars( ic, y, vmax, mean, stdev, rms, unit );
+            msg = QString(
+                "%1  Y= %2 / %3 %4 -- {mean, rms, stdv} %4: {%5, %6, %7}")
+                .arg( myChanName( ic ) )
+                .arg( y, 0, 'f', 3 )
+                .arg( vmax, 0, 'f', 3 )
+                .arg( unit )
+                .arg( mean, 0, 'f', 3 )
+                .arg( rms, 0, 'f', 3 )
+                .arg( stdev, 0, 'f', 3 );
+        }
     }
 
     timStatBar.latestString( msg );
@@ -892,7 +894,6 @@ void SVGrafsM::setGraphTimeSecs()
         int newSize = ic2Y[maximized].yval.capacity();
 
         for( int ic = 0; ic < nC; ++ic ) {
-
             if( ic2iy[ic] > -1 )
                 ic2Y[ic].resize( newSize );
         }
@@ -902,10 +903,11 @@ void SVGrafsM::setGraphTimeSecs()
 // Reset stats
 // -----------
 
-    for( int ic = 0; ic < nC; ++ic ) {
-
-        if( ic2iy[ic] > -1 )
-            ic2stat[ic].clear();
+    if( !isRaster() ) {
+        for( int ic = 0; ic < nC; ++ic ) {
+            if( ic2iy[ic] > -1 )
+                ic2stat[ic].clear();
+        }
     }
 }
 

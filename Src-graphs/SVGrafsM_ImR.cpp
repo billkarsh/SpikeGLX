@@ -85,9 +85,13 @@ SVGrafsM_ImR::SVGrafsM_ImR(
     cTTLAction = new QAction( "Color TTL Events...", this );
     ConnectUI( cTTLAction, SIGNAL(triggered()), this, SLOT(colorTTL()) );
 
+    int nC = p.stream_nChans( jsIM, ip );
+
     car.setAuto( p.im.prbj[ip].roTbl );
-    car.setChans( p.stream_nChans( jsIM, ip ), p.im.prbj[ip].imCumTypCnt[CimCfg::imSumNeural] );
+    car.setChans( nC, p.im.prbj[ip].imCumTypCnt[CimCfg::imSumNeural] );
     car.setSU( &p.im.prbj[ip].sns.shankMap );
+
+    ic2rstat.resize( nC );
 }
 
 /* ---------------------------------------------------------------- */
@@ -108,6 +112,8 @@ SVGrafsM_ImR::SVGrafsM_ImR(
 
 void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
 {
+    static double hC_lastClear = 0;
+
     const CimCfg::PrbEach   &E = p.im.prbj[ip];
 
 #if 0
@@ -189,6 +195,18 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
             ;
     }
 
+// -----------
+// Reset stats
+// -----------
+
+    if( (headCt - hC_lastClear) / E.srate >= set.secs ) {
+
+        for( int ic = 0; ic < nAP; ++ic )
+            ic2rstat[ic].clear();
+
+        hC_lastClear = headCt;
+    }
+
 // ---------------------
 // Append data to graphs
 // ---------------------
@@ -214,9 +232,7 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
 
         // Collect points, update mean, stddev
 
-        GraphStats  &stat = ic2stat[ic];
-
-        stat.clear();
+        RasStats    &stat = ic2rstat[ic];
 
         // ------------------
         // By channel type...
@@ -245,17 +261,12 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
             // -------------------------
 
             if( sAveLocal ) {
-                for( int it = 0; it < ntpts; ++it, d += nC ) {
-                    int val = car.lcl_1( d, ic );
-                    wrk[it] = val;
-                    stat.add( val );
-                }
+                for( int it = 0; it < ntpts; ++it, d += nC )
+                    wrk[it] = car.lcl_1( d, ic );
             }
             else {
-                for( int it = 0; it < ntpts; ++it, d += nC ) {
+                for( int it = 0; it < ntpts; ++it, d += nC )
                     wrk[it] = *d;
-                    stat.add( *d );
-                }
             }
 
             // ----
@@ -306,7 +317,7 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
                             ithr    = it - inarow + 1;
                             state   = 2;
                             inarow  = 0;
-                            max     = wrk[ithr];
+                            stat.addn( max = wrk[ithr] );
                         }
                     }
                     else {
@@ -316,8 +327,11 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
                             state   = 0;
                             inarow  = 0;
                         }
-                        else if( val < max )
-                            max = val;
+                        else {
+                            stat.addn( val );
+                            if( val < max )
+                                max = val;
+                        }
                     }
                 }
 
@@ -375,7 +389,7 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
                             ithr    = it - inarow + 1;
                             state   = 2;
                             inarow  = 0;
-                            max     = wrk[ithr];
+                            stat.addp( max = wrk[ithr] );
                         }
                     }
                     else {
@@ -385,8 +399,11 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
                             state   = 0;
                             inarow  = 0;
                         }
-                        else if( val > max )
-                            max = val;
+                        else {
+                            stat.addp( val );
+                            if( val > max )
+                                max = val;
+                        }
                     }
                 }
 
@@ -820,11 +837,6 @@ void SVGrafsM_ImR::editSaved( QString sInit )
 
 void SVGrafsM_ImR::myInit()
 {
-    int maxInt = p.im.prbj[ip].roTbl->maxInt();
-
-    for( int ic = 0, nNu = neurChanCount(); ic < nNu; ++ic )
-        ic2stat[ic].setMaxInt( maxInt );
-
     hipass = new Biquad( bq_type_highpass, 300/p.stream_rate( jsIM, ip ) );
 
     QAction *sep0 = new QAction( this ),
@@ -927,47 +939,19 @@ int SVGrafsM_ImR::mySetUsrTypes()
 
 // Call this only for neural channels!
 //
-void SVGrafsM_ImR::computeGraphMouseOverVars(
-    int         ic,
-    double      &y,
-    double      &vmax,
-    double      &mean,
-    double      &stdev,
-    double      &rms,
-    const char* &unit ) const
+void SVGrafsM_ImR::rasMouseOverMsg( QString &msg, int ic ) const
 {
-    const CimCfg::PrbEach   &E      = p.im.prbj[ip];
-    const GraphStats        &stat   = ic2stat[ic];
+    const RasStats  &stat   = ic2rstat[ic];
+    double          i2uV    = 1E6 * p.im.prbj[ip].intToV( 1, ic );
 
-    double  gain = E.chanGain( ic );
-
-    y       = scalePlotValue( y, gain );
-
-    drawMtx.lock();
-    mean    = scalePlotValue( stat.mean(), gain );
-    stdev   = scalePlotValue( stat.stdDev(), gain );
-    rms     = scalePlotValue( stat.rms(), gain );
-    drawMtx.unlock();
-
-    vmax = E.roTbl->maxVolts() / (ic2Y[ic].yscl * gain);
-    unit = "V";
-
-    if( vmax < 0.001 ) {
-        y       *= 1e6;
-        vmax    *= 1e6;
-        mean    *= 1e6;
-        stdev   *= 1e6;
-        rms     *= 1e6;
-        unit     = "uV";
-    }
-    else if( vmax < 1.0 ) {
-        y       *= 1e3;
-        vmax    *= 1e3;
-        mean    *= 1e3;
-        stdev   *= 1e3;
-        rms     *= 1e3;
-        unit     = "mV";
-    }
+    QMutexLocker    ml( &drawMtx );
+    msg = QString(
+        "%1  N(-uV) [%2, %3] P(uV) [%4, %5]")
+        .arg( myChanName( ic ) )
+        .arg( (stat.nmax == 0 ? 0 : stat.nmin * -i2uV), 0, 'f', 3 )
+        .arg( (stat.nmax == 0 ? 0 : stat.nmax * -i2uV), 0, 'f', 3 )
+        .arg( (stat.pmax == 0 ? 0 : stat.pmin * i2uV), 0, 'f', 3 )
+        .arg( (stat.pmax == 0 ? 0 : stat.pmax * i2uV), 0, 'f', 3 );
 }
 
 

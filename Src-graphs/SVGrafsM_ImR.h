@@ -2,6 +2,7 @@
 #define SVGRAFSM_IMR_H
 
 #include "SVGrafsM.h"
+#include "RasStats.h"
 
 // Do update( int ip ) only if whole slot paused
 //#define PAUSEWHOLESLOT
@@ -15,14 +16,15 @@ class SVGrafsM_ImR : public SVGrafsM
     Q_OBJECT
 
 private:
-    QAction         *tracesAction,
-                    *rasterAction,
-                    *spike1Action,
-                    *spike2Action,
-                    *spike3Action,
-                    *spike4Action,
-                    *stdbyAction;
-    TSpikeSettings  tsp;
+    QAction                 *tracesAction,
+                            *rasterAction,
+                            *spike1Action,
+                            *spike2Action,
+                            *spike3Action,
+                            *spike4Action,
+                            *stdbyAction;
+    TSpikeSettings          tsp;
+    std::vector<RasStats>   ic2rstat;
 
 public:
     SVGrafsM_ImR(
@@ -82,14 +84,7 @@ protected:
     virtual QString myChanName( int ic ) const;
     virtual const QBitArray mySaveBits() const;
     virtual int mySetUsrTypes();
-    virtual void computeGraphMouseOverVars(
-        int         ic,
-        double      &y,
-        double      &vmax,
-        double      &mean,
-        double      &stdev,
-        double      &rms,
-        const char* &unit ) const;
+    virtual void rasMouseOverMsg( QString &msg, int ic ) const;
 
     virtual void loadSettings();
     virtual void saveSettings() const;

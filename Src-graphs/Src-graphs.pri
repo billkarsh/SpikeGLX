@@ -11,6 +11,7 @@ HEADERS += \
     $$PWD/GWSelectWidget.h \
     $$PWD/MGraph.h \
     $$PWD/MNavbar.h \
+    $$PWD/RasStats.h \
     $$PWD/RunToolbar.h \
     $$PWD/SOCtl.h \
     $$PWD/SOGraph.h \

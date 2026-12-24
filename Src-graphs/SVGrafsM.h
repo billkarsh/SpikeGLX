@@ -211,13 +211,14 @@ protected:
     virtual const QBitArray mySaveBits() const = 0;
     virtual int mySetUsrTypes() = 0;
     virtual void computeGraphMouseOverVars(
-        int         ic,
-        double      &y,
-        double      &vmax,
-        double      &mean,
-        double      &stdev,
-        double      &rms,
-        const char* &unit ) const = 0;
+        int             /*ic*/,
+        double&         /*y*/,
+        double&         /*vmax*/,
+        double&         /*mean*/,
+        double&         /*stdev*/,
+        double&         /*rms*/,
+        const char*&    /*unit*/ ) const                                {}
+    virtual void rasMouseOverMsg( QString& /*msg*/, int /*ic*/ ) const  {}
 
     virtual void loadSettings() = 0;
     virtual void saveSettings() const = 0;

@@ -9,6 +9,7 @@
 + ni_wave_load_arm() gets hardware retriggering.
 + FileViewer: Indep aux channel scaling.
 + Graphs: Indep aux channel scaling.
++ Rasters: Read out spike amplitude ranges.
 + Detect: OK list includes OneBoxes.
 + Detect: Fix passive parts dialog.
 
