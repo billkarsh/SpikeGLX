@@ -2,29 +2,6 @@
 #define SVTOOLSMR_H
 
 #include "SVToolsM.h"
-#include "ToolBut.h"
-#include "TSpikeEditor.h"
-
-/* ---------------------------------------------------------------- */
-/* Tspike --------------------------------------------------------- */
-/* ---------------------------------------------------------------- */
-
-namespace Ui {
-class TSpikeEditor;
-}
-
-class TSpikeEditor : public DlgEditor {
-    Q_OBJECT
-private:
-    SVGrafsM            *gr;
-    Ui::TSpikeEditor    *tsUI;
-    TSpikeSettings      T;
-public:
-    TSpikeEditor( QWidget *parent, SVGrafsM *gr );
-    virtual ~TSpikeEditor();
-public slots:
-    virtual void init();
-};
 
 /* ---------------------------------------------------------------- */
 /* SVToolsMR ------------------------------------------------------ */

@@ -27,6 +27,7 @@ HEADERS += \
     $$PWD/SVToolsMX.h \
     $$PWD/ToolBut.h \
     $$PWD/TSpikeEditor.h \
+    $$PWD/TSpikeSettings.h \
     $$PWD/Vec2.h \
     $$PWD/WrapBuffer.h
 
@@ -56,6 +57,7 @@ SOURCES += \
     $$PWD/SVToolsMR.cpp \
     $$PWD/SVToolsMX.cpp \
     $$PWD/ToolBut.cpp \
+    $$PWD/TSpikeEditor.cpp \
     $$PWD/WrapBuffer.cpp
 
 

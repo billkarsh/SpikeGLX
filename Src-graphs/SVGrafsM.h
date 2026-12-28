@@ -5,7 +5,7 @@
 #include "CAR.h"
 #include "GraphStats.h"
 #include "TimedTextUpdate.h"
-#include "TSpikeEditor.h"   // IWYU pragma: keep
+#include "TSpikeSettings.h"     // IWYU pragma: keep
 
 #include <QWidget>
 
@@ -21,6 +21,9 @@ struct ShankMap;
 class Biquad;
 
 class QComboBox;
+
+// Do update( int ip ) only if whole slot paused
+//#define PAUSEWHOLESLOT
 
 /* ---------------------------------------------------------------- */
 /* Types ---------------------------------------------------------- */
