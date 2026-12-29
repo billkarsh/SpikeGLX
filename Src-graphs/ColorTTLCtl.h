@@ -3,10 +3,10 @@
 
 #include "SGLTypes.h"
 #include "Sync.h"
+#include "TTLClr.h"
 
 #include <QObject>
 #include <QMutex>
-#include <QString>
 
 namespace Ui {
 class ColorTTLDialog;
@@ -15,12 +15,6 @@ class ColorTTLDialog;
 class MGraphX;
 
 class QDialog;
-class QLabel;
-class QGroupBox;
-class QComboBox;
-class QSpinBox;
-class QDoubleSpinBox;
-class QSettings;
 
 /* ---------------------------------------------------------------- */
 /* Types ---------------------------------------------------------- */
@@ -31,52 +25,6 @@ class ColorTTLCtl : public QObject
     Q_OBJECT
 
 private:
-    struct TTLClrEach {
-        double      T;
-        QString     stream;
-        int         chan,
-                    bit;
-        bool        isAnalog,
-                    isOn;
-
-        bool validIm(
-            QString             &err,
-            const QString       &clr,
-            const DAQ::Params   &p );
-        bool validOb(
-            QString             &err,
-            const QString       &clr,
-            const DAQ::Params   &p );
-        bool validNi(
-            QString             &err,
-            const QString       &clr,
-            const DAQ::Params   &p );
-        bool valid(
-            QString             &err,
-            const QString       &clr,
-            const DAQ::Params   &p );
-
-        void loadSettings( QSettings &S, const DAQ::Params &p );
-        void saveSettings( QSettings &S ) const;
-    };
-
-    struct TTLClrSet {
-        TTLClrEach  clr[4];
-        double      minSecs;
-        int         inarow;
-    };
-
-    struct ItemGrp {
-        QGroupBox       *GB;
-        QComboBox       *stream;
-        QComboBox       *analog;
-        QSpinBox        *chan;
-        QLabel          *TLbl;
-        QDoubleSpinBox  *T;
-
-        void analogChanged( TTLClrEach &C, bool algCBChanged );
-    };
-
     struct Stream : public SyncStream {
         MGraphX *X;
 
@@ -91,9 +39,9 @@ private:
     Ui::ColorTTLDialog  *cttlUI;
     Stream              A,
                         B;
-    ItemGrp             grp[4];
-    TTLClrSet           set,
-                        uiSet;
+    TTLClrUIN           UIN{4};
+    TTLClrValN          wkSet{4},
+                        uiSet{4};
     mutable QMutex      setMtx;
     int                 state[4];   // {0,1}=seek{high,low}
 
@@ -111,7 +59,7 @@ public:
         const AIQ   *Qb,
         MGraphX     *Xb );
 
-    bool valid( QString &err, bool checkStored = true );
+    bool valid( QString &err );
 
     void showDialog();
 

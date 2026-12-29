@@ -5,329 +5,10 @@
 #include "DAQ.h"
 #include "ColorTTLCtl.h"
 #include "MGraph.h"
-#include "SignalBlocker.h"
-#include "Subset.h"
 
 #include <QMessageBox>
 #include <QSettings>
 
-
-/* ---------------------------------------------------------------- */
-/* TTLClrEach ----------------------------------------------------- */
-/* ---------------------------------------------------------------- */
-
-bool ColorTTLCtl::TTLClrEach::validIm(
-    QString             &err,
-    const QString       &clr,
-    const DAQ::Params   &p )
-{
-    int np = p.stream_nIM();
-
-    if( !np ) {
-        err = QString("%1 channel: Imec not enabled.").arg( clr );
-        return false;
-    }
-
-    int ip = p.stream2ip( stream );
-
-    if( ip >= np ) {
-
-        err =
-        QString(
-        "Invalid %1 imec stream [%2]; must be in range [0..%3].")
-        .arg( clr )
-        .arg( stream )
-        .arg( np - 1 );
-        return false;
-    }
-
-    if( isAnalog ) {
-
-        // Tests for analog channel and threshold
-
-        const CimCfg::PrbEach   &E = p.im.prbj[ip];
-
-        int nLegal = E.imCumTypCnt[CimCfg::imSumNeural],
-            maxInt = E.roTbl->maxInt();
-
-        if( chan < 0 || chan >= nLegal ) {
-
-            err =
-            QString(
-            "Invalid %1 imec analog channel [%2]; must be in range [0..%3].")
-            .arg( clr )
-            .arg( chan )
-            .arg( nLegal - 1 );
-            return false;
-        }
-
-        double  Tmin = E.intToV( -maxInt, chan ),
-                Tmax = E.intToV(  maxInt - 1, chan );
-
-        if( T < Tmin || T > Tmax ) {
-
-            err =
-            QString(
-            "%1 imec analog threshold [%2] must be in range (%3..%4) V.")
-            .arg( clr )
-            .arg( T )
-            .arg( Tmin ).arg( Tmax );
-            return false;
-        }
-    }
-    else {
-
-        // Tests for digital bit
-
-        if( bit != 0 && bit != 6 ) {
-
-            err =
-            "Only imec bits {0=imec_event, 6=sync} are available.";
-            return false;
-        }
-    }
-
-    return true;
-}
-
-
-bool ColorTTLCtl::TTLClrEach::validOb(
-    QString             &err,
-    const QString       &clr,
-    const DAQ::Params   &p )
-{
-    int np = p.stream_nOB();
-
-    if( !np ) {
-        err = QString("%1 channel: obx not enabled.").arg( clr );
-        return false;
-    }
-
-    int ip = p.stream2ip( stream );
-
-    if( ip >= np ) {
-
-        err =
-        QString(
-        "Invalid %1 obx stream [%2]; must be in range [0..%3].")
-        .arg( clr )
-        .arg( stream )
-        .arg( np - 1 );
-        return false;
-    }
-
-    const CimCfg::ObxEach   &E = p.im.get_iStrOneBox( ip );
-
-    if( isAnalog ) {
-
-        // Tests for analog channel and threshold
-
-        int nLegal = E.obCumTypCnt[CimCfg::obSumAnalog];
-
-        if( chan < 0 || chan >= nLegal ) {
-
-            err =
-            QString(
-            "Invalid %1 obx analog channel [%2]; must be in range [0..%3].")
-            .arg( clr )
-            .arg( chan )
-            .arg( nLegal - 1 );
-            return false;
-        }
-
-        double  Tmin = E.int16ToV( -32768 ),
-                Tmax = E.int16ToV(  32767 );
-
-        if( T < Tmin || T > Tmax ) {
-
-            err =
-            QString(
-            "%1 obx analog threshold [%2] must be in selected range (%3..%4) V.")
-            .arg( clr )
-            .arg( T )
-            .arg( Tmin ).arg( Tmax );
-            return false;
-        }
-    }
-    else {
-
-        // Tests for digital bit (XD + SY)
-
-        int nL = 16 * E.isXD + 6;
-
-        if( bit >= nL ) {
-
-            err =
-            QString(
-            "Obx TTL bit [%1] must be in range [0..%2].")
-            .arg( bit )
-            .arg( nL - 1 );
-            return false;
-        }
-    }
-
-    return true;
-}
-
-
-bool ColorTTLCtl::TTLClrEach::validNi(
-    QString             &err,
-    const QString       &clr,
-    const DAQ::Params   &p )
-{
-    if( !p.stream_nNI() ) {
-        err = QString("%1 channel: Nidq not enabled.").arg( clr );
-        return false;
-    }
-
-    if( isAnalog ) {
-
-        // Tests for analog channel and threshold
-
-        int nLegal = p.ni.niCumTypCnt[CniCfg::niSumAnalog];
-
-        if( chan < 0 || chan >= nLegal ) {
-
-            err =
-            QString(
-            "Invalid %1 NI analog channel [%2]; must be in range [0..%3].")
-            .arg( clr )
-            .arg( chan )
-            .arg( nLegal - 1 );
-            return false;
-        }
-
-        double  Tmin = p.ni.int16ToV( -32768, chan ),
-                Tmax = p.ni.int16ToV(  32767, chan );
-
-        if( T < Tmin || T > Tmax ) {
-
-            err =
-            QString(
-            "%1 NI analog threshold [%2] must be in selected range (%3..%4) V.")
-            .arg( clr )
-            .arg( T )
-            .arg( Tmin ).arg( Tmax );
-            return false;
-        }
-    }
-    else {
-
-        // Tests for digital bit
-
-        QVector<uint>   vc1, vc2;
-
-        if( !Subset::rngStr2Vec( vc1, p.ni.uiXDStr1 ) ) {
-
-            err = "Primary NI device XD list has a format error.";
-            return false;
-        }
-
-        if( !Subset::rngStr2Vec( vc2, p.ni.uiXDStr2() ) ) {
-
-            err = "Secondary NI device XD list has a format error.";
-            return false;
-        }
-
-        if( vc1.size() + vc2.size() == 0 ) {
-
-            err = "No NI digital lines have been specified.";
-            return false;
-        }
-
-        int xdbits1 = 8 * p.ni.xdBytes1;
-
-        if( bit < xdbits1 && !vc1.contains( (uint)bit ) ) {
-
-            err =
-            QString(
-            "NI TTL bit [%1] not in primary NI device"
-            " XD chan list [%2].")
-            .arg( bit )
-            .arg( p.ni.uiXDStr1 );
-            return false;
-        }
-
-        if( bit >= xdbits1 && !vc2.contains( (uint)(bit - xdbits1) ) ) {
-
-            err =
-            QString(
-            "NI TTL bit [%1] (secondary bit %2)"
-            " not in secondary NI device XD chan list [%3].")
-            .arg( bit )
-            .arg( bit - xdbits1 )
-            .arg( p.ni.uiXDStr2() );
-            return false;
-        }
-    }
-
-    return true;
-}
-
-
-bool ColorTTLCtl::TTLClrEach::valid(
-    QString             &err,
-    const QString       &clr,
-    const DAQ::Params   &p )
-{
-    if( !isOn )
-        return true;
-
-    if( p.stream_isNI( stream ) )
-        return validNi( err, clr, p );
-
-    if( p.stream_isOB( stream ) )
-        return validOb( err, clr, p );
-
-    return validIm( err, clr, p );
-}
-
-void ColorTTLCtl::TTLClrEach::loadSettings( QSettings &S, const DAQ::Params &p )
-{
-    T           = S.value( "thresh", 1.1 ).toDouble();
-    stream      = S.value( "stream", p.jsip2stream( jsNI, 0 ) ).toString();
-    chan        = S.value( "chan", 4 ).toInt();
-    bit         = S.value( "bit", 0 ).toInt();
-    isAnalog    = S.value( "isAnalog", true ).toBool();
-    isOn        = S.value( "isOn", false ).toBool();
-}
-
-
-void ColorTTLCtl::TTLClrEach::saveSettings( QSettings &S ) const
-{
-    S.setValue( "thresh", T );
-    S.setValue( "stream", stream );
-    S.setValue( "chan", chan );
-    S.setValue( "bit", bit );
-    S.setValue( "isAnalog", isAnalog );
-    S.setValue( "isOn", isOn );
-}
-
-/* ---------------------------------------------------------------- */
-/* ChanGroup ------------------------------------------------------ */
-/* ---------------------------------------------------------------- */
-
-void ColorTTLCtl::ItemGrp::analogChanged( TTLClrEach &C, bool algCBChanged )
-{
-    if( algCBChanged ) {
-
-        C.isAnalog = analog->currentIndex();
-
-        if( C.isAnalog ) {
-            C.bit = chan->value();
-            chan->setValue( C.chan );
-        }
-        else {
-            C.chan = chan->value();
-            chan->setValue( C.bit );
-        }
-    }
-
-    bool    enabled = GB->isChecked() && C.isAnalog;
-
-    TLbl->setEnabled( enabled );
-    T->setEnabled( enabled );
-}
 
 /* ---------------------------------------------------------------- */
 /* ColorTTLCtl ---------------------------------------------------- */
@@ -344,38 +25,41 @@ ColorTTLCtl::ColorTTLCtl( QObject *parent, const DAQ::Params &p )
     cttlUI = new Ui::ColorTTLDialog;
     cttlUI->setupUi( dlg );
 
-    grp[0].GB   = cttlUI->C0GB;
-    grp[1].GB   = cttlUI->C1GB;
-    grp[2].GB   = cttlUI->C2GB;
-    grp[3].GB   = cttlUI->C3GB;
+    UIN.ui1[0].GB   = cttlUI->C0GB;
+    UIN.ui1[1].GB   = cttlUI->C1GB;
+    UIN.ui1[2].GB   = cttlUI->C2GB;
+    UIN.ui1[3].GB   = cttlUI->C3GB;
 
-    grp[0].stream   = cttlUI->stream0CB;
-    grp[1].stream   = cttlUI->stream1CB;
-    grp[2].stream   = cttlUI->stream2CB;
-    grp[3].stream   = cttlUI->stream3CB;
+    UIN.ui1[0].streamCB = cttlUI->stream0CB;
+    UIN.ui1[1].streamCB = cttlUI->stream1CB;
+    UIN.ui1[2].streamCB = cttlUI->stream2CB;
+    UIN.ui1[3].streamCB = cttlUI->stream3CB;
 
-    grp[0].analog   = cttlUI->analog0CB;
-    grp[1].analog   = cttlUI->analog1CB;
-    grp[2].analog   = cttlUI->analog2CB;
-    grp[3].analog   = cttlUI->analog3CB;
+    UIN.ui1[0].analogCB = cttlUI->analog0CB;
+    UIN.ui1[1].analogCB = cttlUI->analog1CB;
+    UIN.ui1[2].analogCB = cttlUI->analog2CB;
+    UIN.ui1[3].analogCB = cttlUI->analog3CB;
 
-    grp[0].chan = cttlUI->chan0SB;
-    grp[1].chan = cttlUI->chan1SB;
-    grp[2].chan = cttlUI->chan2SB;
-    grp[3].chan = cttlUI->chan3SB;
+    UIN.ui1[0].chanSB   = cttlUI->chan0SB;
+    UIN.ui1[1].chanSB   = cttlUI->chan1SB;
+    UIN.ui1[2].chanSB   = cttlUI->chan2SB;
+    UIN.ui1[3].chanSB   = cttlUI->chan3SB;
 
-    grp[0].TLbl = cttlUI->thresh0Lbl;
-    grp[1].TLbl = cttlUI->thresh1Lbl;
-    grp[2].TLbl = cttlUI->thresh2Lbl;
-    grp[3].TLbl = cttlUI->thresh3Lbl;
+    UIN.ui1[0].TLbl = cttlUI->thresh0Lbl;
+    UIN.ui1[1].TLbl = cttlUI->thresh1Lbl;
+    UIN.ui1[2].TLbl = cttlUI->thresh2Lbl;
+    UIN.ui1[3].TLbl = cttlUI->thresh3Lbl;
 
-    grp[0].T    = cttlUI->T0SB;
-    grp[1].T    = cttlUI->T1SB;
-    grp[2].T    = cttlUI->T2SB;
-    grp[3].T    = cttlUI->T3SB;
+    UIN.ui1[0].TSB  = cttlUI->T0SB;
+    UIN.ui1[1].TSB  = cttlUI->T1SB;
+    UIN.ui1[2].TSB  = cttlUI->T2SB;
+    UIN.ui1[3].TSB  = cttlUI->T3SB;
 
     for( int i = 0; i < 4; ++i )
-        p.streamCB_fillRuntime( grp[i].stream );
+        p.streamCB_fillRuntime( UIN.ui1[i].streamCB );
+
+    UIN.minSecsSB = cttlUI->widthSB;
+    UIN.inarowSB  = cttlUI->inarowSB;
 
     ConnectUI( cttlUI->C0GB, SIGNAL(clicked(bool)), this, SLOT(C0GBClicked()) );
     ConnectUI( cttlUI->C1GB, SIGNAL(clicked(bool)), this, SLOT(C1GBClicked()) );
@@ -423,11 +107,11 @@ void ColorTTLCtl::setClients(
 }
 
 
-bool ColorTTLCtl::valid( QString &err, bool checkStored )
+bool ColorTTLCtl::valid( QString &err )
 {
     err.clear();
 
-    TTLClrSet   &S      = (checkStored ? set : uiSet);
+    TTLClrValN   &S      = uiSet;
     QString     clr[4]  = {"Green", "Magenta", "Cyan", "Orange"};
 
     for( int i = 0; i < 4; ++i ) {
@@ -451,36 +135,7 @@ bool ColorTTLCtl::valid( QString &err, bool checkStored )
 
 void ColorTTLCtl::showDialog()
 {
-// Get local copy of settings
-
-    uiSet = set;
-
-// Put settings to dialog
-
-    for( int i = 0; i < 4; ++i ) {
-
-        TTLClrEach  &C = uiSet.clr[i];
-
-        p.streamCB_selItem( grp[i].stream, C.stream, false );
-        grp[i].T->setValue( C.T );
-
-        {
-            SignalBlocker   b0(grp[i].analog),
-                            b1(grp[i].GB);
-
-            grp[i].analog->setCurrentIndex( C.isAnalog );
-            grp[i].chan->setValue( C.isAnalog ? C.chan : C.bit );
-            grp[i].GB->setChecked( C.isOn );
-        }
-
-        grp[i].analogChanged( C, false );
-    }
-
-    cttlUI->inarowSB->setValue( uiSet.inarow );
-    cttlUI->widthSB->setValue( uiSet.minSecs );
-
-// Run dialog
-
+    UIN.toDlg( uiSet, p );
     dlg->exec();
     dlg->close();
 }
@@ -504,49 +159,49 @@ void ColorTTLCtl::scanBlock(
 
 void ColorTTLCtl::C0GBClicked()
 {
-    grp[0].analogChanged( uiSet.clr[0], false );
+    UIN.ui1[0].analogCBChanged( uiSet.clr[0], false );
 }
 
 
 void ColorTTLCtl::C1GBClicked()
 {
-    grp[1].analogChanged( uiSet.clr[1], false );
+    UIN.ui1[1].analogCBChanged( uiSet.clr[1], false );
 }
 
 
 void ColorTTLCtl::C2GBClicked()
 {
-    grp[2].analogChanged( uiSet.clr[2], false );
+    UIN.ui1[2].analogCBChanged( uiSet.clr[2], false );
 }
 
 
 void ColorTTLCtl::C3GBClicked()
 {
-    grp[3].analogChanged( uiSet.clr[3], false );
+    UIN.ui1[3].analogCBChanged( uiSet.clr[3], false );
 }
 
 
 void ColorTTLCtl::ana0CBChanged()
 {
-    grp[0].analogChanged( uiSet.clr[0], true );
+    UIN.ui1[0].analogCBChanged( uiSet.clr[0], true );
 }
 
 
 void ColorTTLCtl::ana1CBChanged()
 {
-    grp[1].analogChanged( uiSet.clr[1], true );
+    UIN.ui1[1].analogCBChanged( uiSet.clr[1], true );
 }
 
 
 void ColorTTLCtl::ana2CBChanged()
 {
-    grp[2].analogChanged( uiSet.clr[2], true );
+    UIN.ui1[2].analogCBChanged( uiSet.clr[2], true );
 }
 
 
 void ColorTTLCtl::ana3CBChanged()
 {
-    grp[3].analogChanged( uiSet.clr[3], true );
+    UIN.ui1[3].analogCBChanged( uiSet.clr[3], true );
 }
 
 
@@ -558,35 +213,17 @@ void ColorTTLCtl::helpBut()
 
 void ColorTTLCtl::okBut()
 {
-// Get settings from dialog
-
-    for( int i = 0; i < 4; ++i ) {
-
-        TTLClrEach  &C = uiSet.clr[i];
-
-        C.isOn      = grp[i].GB->isChecked();
-        C.stream    = grp[i].stream->currentText();
-        C.isAnalog  = grp[i].analog->currentIndex();
-        C.T         = grp[i].T->value();
-
-        if( C.isAnalog )
-            C.chan  = grp[i].chan->value();
-        else
-            C.bit   = grp[i].chan->value();
-    }
-
-    uiSet.inarow    = cttlUI->inarowSB->value();
-    uiSet.minSecs   = cttlUI->widthSB->value();
+    UIN.fromDlg( uiSet );
 
 // Validate
 
     QString err;
 
-    if( valid( err, false ) ) {
+    if( valid( err ) ) {
 
         // Enact new settings
         setMtx.lock();
-            set = uiSet;
+            wkSet = uiSet;
             resetState();
             saveSettings();
         setMtx.unlock();
@@ -603,34 +240,14 @@ void ColorTTLCtl::okBut()
 void ColorTTLCtl::loadSettings()
 {
     STDSETTINGS( settings, "colorttl" );
-
-    for( int i = 0; i < 4; ++i ) {
-
-        settings.beginGroup( QString("TTLColor_%1").arg( i ) );
-            set.clr[i].loadSettings( settings, p );
-        settings.endGroup();
-    }
-
-    settings.beginGroup( "TTLColor_All" );
-    set.minSecs = settings.value( "minSecs", 0.001 ).toDouble();
-    set.inarow = settings.value( "inarow", 5 ).toInt();
+    uiSet.loadSettings( settings, "TTL_%1", p );
 }
 
 
 void ColorTTLCtl::saveSettings() const
 {
     STDSETTINGS( settings, "colorttl" );
-
-    for( int i = 0; i < 4; ++i ) {
-
-        settings.beginGroup( QString("TTLColor_%1").arg( i ) );
-            set.clr[i].saveSettings( settings );
-        settings.endGroup();
-    }
-
-    settings.beginGroup( "TTLColor_All" );
-    settings.setValue( "minSecs", set.minSecs );
-    settings.setValue( "inarow", set.inarow );
+    uiSet.saveSettings( settings, "TTL_%1" );
 }
 
 
@@ -654,7 +271,7 @@ int ColorTTLCtl::eventsScanningThisStream(
     QString stream = p.jsip2stream( js, ip );
 
     for( int i = 0; i < 4; ++i ) {
-        if( set.clr[i].isOn && set.clr[i].stream == stream )
+        if( wkSet.clr[i].isOn && wkSet.clr[i].stream == stream )
             clr.push_back( i );
     }
 
@@ -672,7 +289,7 @@ bool ColorTTLCtl::getChan(
     int     js,
     int     ip ) const
 {
-    const TTLClrEach    &C = set.clr[clr];
+    const TTLClrVal1    &C = wkSet.clr[clr];
 
     if( C.isAnalog ) {
 
@@ -742,7 +359,7 @@ seek_edge:
             outCt   = (d - &data[chan]) / nchans;
             nok     = 1;
 
-            if( set.inarow == 1 )
+            if( wkSet.inarow == 1 )
                 return true;
 
             // Check extended run length
@@ -750,7 +367,7 @@ seek_edge:
 
                 if( *d >= T ) {
 
-                    if( ++nok >= set.inarow )
+                    if( ++nok >= wkSet.inarow )
                         return true;
                 }
                 else
@@ -808,7 +425,7 @@ seek_edge:
             outCt   = (d - &data[chan]) / nchans;
             nok     = 1;
 
-            if( set.inarow == 1 )
+            if( wkSet.inarow == 1 )
                 return true;
 
             // Check extended run length
@@ -816,7 +433,7 @@ seek_edge:
 
                 if( (*d >> bit) & 1 ) {
 
-                    if( ++nok >= set.inarow )
+                    if( ++nok >= wkSet.inarow )
                         return true;
                 }
                 else
@@ -858,7 +475,7 @@ bool ColorTTLCtl::findFallingEdge(
             outCt   = (d - &data[chan]) / nchans;
             nok     = 1;
 
-            if( set.inarow == 1 )
+            if( wkSet.inarow == 1 )
                 return true;
 
             // Check extended run length
@@ -866,7 +483,7 @@ bool ColorTTLCtl::findFallingEdge(
 
                 if( *d < T ) {
 
-                    if( ++nok >= set.inarow )
+                    if( ++nok >= wkSet.inarow )
                         return true;
                 }
                 else
@@ -908,7 +525,7 @@ bool ColorTTLCtl::findBitFallingEdge(
             outCt   = (d - &data[chan]) / nchans;
             nok     = 1;
 
-            if( set.inarow == 1 )
+            if( wkSet.inarow == 1 )
                 return true;
 
             // Check extended run length
@@ -916,7 +533,7 @@ bool ColorTTLCtl::findBitFallingEdge(
 
                 if( !((*d >> bit) & 1) ) {
 
-                    if( ++nok >= set.inarow )
+                    if( ++nok >= wkSet.inarow )
                         return true;
                 }
                 else
@@ -996,18 +613,18 @@ void ColorTTLCtl::processEvents(
                     double  start   = ct / src->Q->sRate();
 
                     state[clr]  = 1;
-                    nextCt     += set.inarow;
+                    nextCt     += wkSet.inarow;
 
                     src->X->spanMtx.lock();
                     src->X->evQ[clr].push_back(
-                        EvtSpan( start, start + set.minSecs ) );
+                        EvtSpan( start, start + wkSet.minSecs ) );
                     src->X->spanMtx.unlock();
 
                     if( dst ) {
                         start = DST_TREL( ct );
                         QMutexLocker    ml( &dst->X->spanMtx );
                         dst->X->evQ[clr].push_back(
-                            EvtSpan( start, start + set.minSecs ) );
+                            EvtSpan( start, start + wkSet.minSecs ) );
                     }
                 }
                 else
@@ -1033,17 +650,17 @@ void ColorTTLCtl::processEvents(
             double  end = ct / src->Q->sRate();
 
             src->X->spanMtx.lock();
-            src->X->evQExtendLast( end, set.minSecs, clr );
+            src->X->evQExtendLast( end, wkSet.minSecs, clr );
             src->X->spanMtx.unlock();
 
             if( dst ) {
                 end = DST_TREL( ct );
                 QMutexLocker    ml( &dst->X->spanMtx );
-                dst->X->evQExtendLast( end, set.minSecs, clr );
+                dst->X->evQExtendLast( end, wkSet.minSecs, clr );
             }
 
             if( found ) {
-                nextCt     += set.inarow;
+                nextCt     += wkSet.inarow;
                 state[clr]  = 0;
             }
             else
