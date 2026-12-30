@@ -138,14 +138,14 @@ protected:
 
     void getGT( int &ig, int &it ) const
         {
-            QMutexLocker ml( &runMtx );
+            QMutexLocker    ml( &runMtx );
             ig = iGate;
             it = iTrig;
         }
 
     int incTrig( int &ig )
         {
-            QMutexLocker ml( &runMtx );
+            QMutexLocker    ml( &runMtx );
             ig = iGate;
             return ++iTrig;
         }

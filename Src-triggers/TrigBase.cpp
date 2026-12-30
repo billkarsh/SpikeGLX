@@ -135,13 +135,13 @@ void TrigBase::setStartT()
 
 void TrigBase::setGateEnabled( bool enabled )
 {
-    runMtx.lock();
-    gateHiT         = nowCalibrated();
-    ovr.gateEnab    = enabled;
-    runMtx.unlock();
+    {
+        QMutexLocker    ml( &runMtx );
+        gateHiT         = nowCalibrated();
+        ovr.gateEnab    = enabled;
+    }
 
     if( enabled ) {
-
         if( p.mode.mGate == DAQ::eGateImmed )
             setGate( true );
     }
@@ -161,9 +161,10 @@ void TrigBase::setGate( bool hi )
 
         bool    started = false;
 
-        startTMtx.lock();
-        started = (startT >= 0);
-        startTMtx.unlock();
+        {
+            QMutexLocker    ml( &startTMtx );
+            started = (startT >= 0);
+        }
 
         if( !started ) {
             Warning()
@@ -225,7 +226,8 @@ void TrigBase::endTrig()
 {
     quint32 freq, msec;
 
-    dfMtx.lock();
+    {
+        QMutexLocker    ml( &dfMtx );
         freq = offHertz;
         msec = offmsec;
 
@@ -255,7 +257,7 @@ void TrigBase::endTrig()
         if( dfNi )
             dfNi = (DataFileNI*)dfNi->closeAsync( kvmRmt );
         firstCtNi = 0;
-    dfMtx.unlock();
+    }
 
     if( trigHiT >= 0 ) {
 
@@ -316,7 +318,8 @@ bool TrigBase::newTrig( int &ig, int &it, bool trigLED )
 
 // Create files
 
-    dfMtx.lock();
+    {
+        QMutexLocker    ml( &dfMtx );
         freq = onHertz;
         msec = onmsec;
 
@@ -345,7 +348,7 @@ bool TrigBase::newTrig( int &ig, int &it, bool trigLED )
             firstCtNi   = 0;
             dfNi        = new DataFileNI;
         }
-    dfMtx.unlock();
+    }
 
 // Open files
 
@@ -582,7 +585,8 @@ void TrigBase::endRun( const QString &err )
         Qt::QueuedConnection,
         Q_ARG(bool, false) );
 
-    dfMtx.lock();
+    {
+        QMutexLocker    ml( &dfMtx );
         freq = offHertz;
         msec = offmsec;
 
@@ -624,7 +628,7 @@ void TrigBase::endRun( const QString &err )
             dfNi        = 0;
             firstCtNi   = 0;
         }
-    dfMtx.unlock();
+    }
 
     Debug() << "Trigger thread stopped.";
 
@@ -649,9 +653,10 @@ void TrigBase::statusOnSince( QString &s )
     double  t, nowT = nowCalibrated();
     int     h, m;
 
-    startTMtx.lock();
-    t = (startT >= 0 ? nowT - startT : 0);
-    startTMtx.unlock();
+    {
+        QMutexLocker    ml( &startTMtx );
+        t = (startT >= 0 ? nowT - startT : 0);
+    }
 
     h = int(t / 3600);
     t = t - h * 3600;

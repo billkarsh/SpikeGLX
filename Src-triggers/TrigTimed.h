@@ -24,21 +24,23 @@ struct TrTimShared {
     bool wake( bool ok )
     {
         bool    run;
-        runMtx.lock();
+        {
+            QMutexLocker    ml( &runMtx );
             errors += !ok;
             ++asleep;
             condWake.wait( &runMtx );
             ++awake;
             run = !stop;
-        runMtx.unlock();
+        }
         return run;
     }
 
     void kill()
     {
-        runMtx.lock();
+        {
+            QMutexLocker    ml( &runMtx );
             stop = true;
-        runMtx.unlock();
+        }
         condWake.wakeAll();
     }
 };

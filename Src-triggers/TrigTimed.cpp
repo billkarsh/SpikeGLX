@@ -233,13 +233,14 @@ void TrigTimed::run()
 
 // Wait for threads to reach ready (sleep) state
 
-    shr.runMtx.lock();
+    {
+        QMutexLocker    ml( &shr.runMtx );
         while( shr.asleep < nThd ) {
-            shr.runMtx.unlock();
+            ml.unlock();
                 QThread::usleep( 10 );
-            shr.runMtx.lock();
+            ml.relock();
         }
-    shr.runMtx.unlock();
+    }
 
 // -----
 // Start
@@ -502,15 +503,16 @@ bool TrigTimed::xferAll( TrTimShared &shr, QString &err )
 
 // Wait all threads started, and all done
 
-    shr.runMtx.lock();
+    {
+        QMutexLocker    ml( &shr.runMtx );
         while( shr.awake  < nThd
             || shr.asleep < nThd ) {
 
-            shr.runMtx.unlock();
+            ml.unlock();
                 QThread::msleep( LOOP_MS/8 );
-            shr.runMtx.lock();
+            ml.relock();
         }
-    shr.runMtx.unlock();
+    }
 
     if( maxOK && !shr.errors )
         return true;
