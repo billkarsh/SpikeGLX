@@ -226,40 +226,40 @@ void MetricsWindow::updateMx()
 
 // Flags
 
-    err.erfMtx.lock();
+    {
+        QMutexLocker    ml( &err.erfMtx );
 
-    if( err.flags.size() ) {
+        if( err.flags.size() ) {
 
-        te->setTextColor( Qt::darkRed );
-        te->append( "Stream-i {imec error flags}:" );
-        ledstate = qMax( ledstate, 2 );
+            te->setTextColor( Qt::darkRed );
+            te->append( "Stream-i {imec error flags}:" );
+            ledstate = qMax( ledstate, 2 );
 
-        QMap<QString,MXErrFlags>::iterator  it, end = err.flags.end();
+            QMap<QString,MXErrFlags>::iterator  it, end = err.flags.end();
 
-        for( it = err.flags.begin(); it != end; ++it ) {
+            for( it = err.flags.begin(); it != end; ++it ) {
 
-            MXErrFlags  F   = it.value();
-            quint32     sum = F.errCOUNT + F.errSERDES
-                                + F.errLOCK + F.errPOP
-                                + F.errSYNC + F.errMISS;
+                MXErrFlags  F   = it.value();
+                quint32     sum = F.errCOUNT + F.errSERDES
+                                    + F.errLOCK + F.errPOP
+                                    + F.errSYNC + F.errMISS;
 
-            if( sum )
-                te->setTextColor( Qt::darkRed );
-            else
-                te->setTextColor( Qt::darkGreen );
+                if( sum )
+                    te->setTextColor( Qt::darkRed );
+                else
+                    te->setTextColor( Qt::darkGreen );
 
-            te->append(
-                QString("  %1 COUNT %2 SERDES %3 LOCK %4 POP %5 SYNC %6 MISS %7")
-                .arg( it.key() )
-                .arg( F.errCOUNT ).arg( F.errSERDES )
-                .arg( F.errLOCK ).arg( F.errPOP )
-                .arg( F.errSYNC ).arg( F.errMISS ) );
+                te->append(
+                    QString("  %1 COUNT %2 SERDES %3 LOCK %4 POP %5 SYNC %6 MISS %7")
+                    .arg( it.key() )
+                    .arg( F.errCOUNT ).arg( F.errSERDES )
+                    .arg( F.errLOCK ).arg( F.errPOP )
+                    .arg( F.errSYNC ).arg( F.errMISS ) );
+            }
+
+            te->setTextColor( defColor );
         }
-
-        te->setTextColor( defColor );
     }
-
-    err.erfMtx.unlock();
 
 // -----------
 // Performance

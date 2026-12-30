@@ -291,9 +291,8 @@ wait_external_kill:
 void GateBase::baseSleep()
 {
     if( canSleep() ) {
-        runMtx.lock();
+        QMutexLocker    ml( &runMtx );
         condWake.wait( &runMtx );
-        runMtx.unlock();
     }
 }
 

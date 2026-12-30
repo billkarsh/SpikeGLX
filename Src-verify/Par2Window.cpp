@@ -65,12 +65,11 @@ void Par2Worker::readyOutput()
 /* Get text */
 /* -------- */
 
-    procMtx.lock();
-
-    if( process )
-        out = process->readAllStandardOutput();
-
-    procMtx.unlock();
+    {
+        QMutexLocker    ml( &procMtx );
+        if( process )
+            out = process->readAllStandardOutput();
+    }
 
     if( !out.size() )
         return;

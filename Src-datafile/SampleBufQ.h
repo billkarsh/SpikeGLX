@@ -49,7 +49,7 @@ public:
 
     double percentFull() const
     {
-        QMutexLocker ml( &dataQMtx );
+        QMutexLocker    ml( &dataQMtx );
         return (100.0 * dataQ.size()) / maxQSize;
     }
 

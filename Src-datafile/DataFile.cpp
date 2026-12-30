@@ -1249,9 +1249,10 @@ bool DataFile::doFileWrite( const vec_i16 &samps, int j )
 //    int nWrit = writeChunky( R->binFile, &samps[0], n2Write );
     int nWrit = R.binFile.write( (char*)&samps[0], n2Write );
 
-    R.statsMtx.lock();
+    {
+        QMutexLocker    ml( &R.statsMtx );
         R.statsBytes.push_back( nWrit );
-    R.statsMtx.unlock();
+    }
 
     if( nWrit != n2Write ) {
         Error() <<

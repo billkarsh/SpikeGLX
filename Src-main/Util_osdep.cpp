@@ -145,7 +145,7 @@ void etwStartRecording()
 void etwStopRecording( int msMargin )
 {
     static QMutex   stopMtx;
-    stopMtx.lock();
+    QMutexLocker    ml( &stopMtx );
 
     if( etwRunning ) {
 
@@ -160,8 +160,6 @@ void etwStopRecording( int msMargin )
             QProcess::execute( "schtasks.exe", cmd );
         }));
     }
-
-    stopMtx.unlock();
 }
 #else
 void etwStopRecording()
@@ -178,8 +176,8 @@ Logt::Logt() : stream(&str, QIODevice::WriteOnly)
 #ifdef DO_TRACE
 Logt::~Logt()
 {
-    static QMutex logMtx;
-    logMtx.lock();
+    static QMutex   logMtx;
+    QMutexLocker    ml( &logMtx);
 
     QString msg =
         QString("[Thd %1 CPU %2 %3] %4")
@@ -196,7 +194,6 @@ Logt::~Logt()
         TraceLoggingString( STR2CHR(msg), "Msg" ) );
 
     qDebug( STR2CHR(msg) );
-    logMtx.unlock();
 }
 #else
 Logt::~Logt()
