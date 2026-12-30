@@ -35,6 +35,7 @@ FORMS += \
     $$PWD/ObxTab.ui \
     $$PWD/Par2Window.ui \
     $$PWD/PsvPNDialog.ui \
+    $$PWD/RasEventEditor.ui \
     $$PWD/RgtSrvDialog.ui \
     $$PWD/RunStartupWin.ui \
     $$PWD/SNSTab.ui \

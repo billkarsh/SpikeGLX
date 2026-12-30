@@ -136,6 +136,7 @@ bool ColorTTLCtl::valid( QString &err )
 void ColorTTLCtl::showDialog()
 {
     UIN.toDlg( uiSet, p );
+    dlg->adjustSize();
     dlg->exec();
     dlg->close();
 }

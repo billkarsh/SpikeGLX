@@ -3,6 +3,10 @@
 
 #include "SVToolsM.h"
 
+namespace DAQ {
+struct Params;
+}
+
 /* ---------------------------------------------------------------- */
 /* SVToolsMR ------------------------------------------------------ */
 /* ---------------------------------------------------------------- */
@@ -14,9 +18,10 @@
 class SVToolsMR : public SVToolsM
 {
     Q_OBJECT
-
+private:
+    const DAQ::Params   &p;
 public:
-    SVToolsMR( SVGrafsM *gr ) : SVToolsM(gr)    {}
+    SVToolsMR( SVGrafsM *gr, const DAQ::Params &p ) : SVToolsM(gr), p(p)    {}
     virtual void init();
 
     virtual void setSelName( const QString &name );

@@ -3,6 +3,7 @@
 
 #include <QMenu>
 #include <QVBoxLayout>
+#include <QScreen>
 #include <QTimer>
 #include <QWidgetAction>
 
@@ -188,7 +189,12 @@ DlgBut::DlgBut(
     setText("");
 
     connect( this, &DlgBut::clicked, this, [this]() {
+        this->editor->adjustSize();
         QPoint pos = this->mapToGlobal( QPoint(0, this->height()) );
+        int    rmx = screen()->availableGeometry().right(),
+               wid = this->editor->width();
+        if( pos.x() + wid + 4 >= rmx )
+            pos.setX( rmx - 4 - wid );
         this->editor->move( pos );
         this->editor->init();
         this->editor->setFocus();

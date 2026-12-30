@@ -7,6 +7,7 @@
 #include "SVToolsMR.h"
 #include "SignalBlocker.h"
 #include "TSpikeEditor.h"
+#include "RasEventEditor.h"
 
 #include <QApplication>
 #include <QPushButton>
@@ -50,6 +51,7 @@ void SVToolsMR::init()
     LVE_cb          *LVB;
     DlgBut          *DBUT;
     TSpikeEditor    *TS;
+    RasEventEditor  *RE;
     QPushButton     *B;
     QAction         *A;
 
@@ -202,6 +204,15 @@ void SVToolsMR::init()
             LVBUT_STYLE, LVLBL_STYLE, LVVAL_STYLE,
             LVI, this );
     addWidget( LV );
+
+// --------
+// Triggers
+// --------
+
+    RE   = new RasEventEditor( this, gr, p );
+    DBUT = new DlgBut(
+            "E", LVBUT_STYLE, DBUT_LBL_STYLE, RE, this );
+    addWidget( DBUT );
 }
 
 

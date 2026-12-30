@@ -15,7 +15,7 @@
   </property>
   <property name="minimumSize">
    <size>
-    <width>426</width>
+    <width>436</width>
     <height>410</height>
    </size>
   </property>
@@ -70,6 +70,15 @@
       </item>
       <item>
        <widget class="QComboBox" name="analog0CB">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="currentIndex">
+         <number>0</number>
+        </property>
         <item>
          <property name="text">
           <string>Digital bit</string>
@@ -186,6 +195,12 @@
       </item>
       <item>
        <widget class="QComboBox" name="analog1CB">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
         <item>
          <property name="text">
           <string>Digital bit</string>
@@ -302,6 +317,12 @@
       </item>
       <item>
        <widget class="QComboBox" name="analog2CB">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
         <item>
          <property name="text">
           <string>Digital bit</string>
@@ -418,6 +439,12 @@
       </item>
       <item>
        <widget class="QComboBox" name="analog3CB">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
         <item>
          <property name="text">
           <string>Digital bit</string>

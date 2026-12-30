@@ -6,6 +6,7 @@
 #include "GraphStats.h"
 #include "TimedTextUpdate.h"
 #include "TSpikeSettings.h"     // IWYU pragma: keep
+#include "TTLClr.h"             // IWYU pragma: keep
 
 #include <QWidget>
 
@@ -168,6 +169,8 @@ public:
 
     virtual void setTspike( const TSpikeSettings& /*T*/ )       {}
     virtual void getTspike( TSpikeSettings& /*T*/ ) const       {}
+    virtual void setTTLClr( const TTLClrValN& /*T*/ )           {}
+    virtual void getTTLClr( TTLClrValN& /*T*/ ) const           {}
 
 public slots:
     // Navbar

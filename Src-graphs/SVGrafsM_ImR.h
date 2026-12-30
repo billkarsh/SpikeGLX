@@ -21,6 +21,7 @@ private:
                             *spike4Action,
                             *stdbyAction;
     TSpikeSettings          tsp;
+    TTLClrValN              ttl{2};
     std::vector<RasStats>   ic2rstat;
 
 public:
@@ -48,6 +49,8 @@ public:
 
     virtual void setTspike( const TSpikeSettings& T );
     virtual void getTspike( TSpikeSettings& T ) const;
+    virtual void setTTLClr( const TTLClrValN& T );
+    virtual void getTTLClr( TTLClrValN& T ) const;
 
 public slots:
     virtual void sAveSelChanged( int sel );
@@ -95,6 +98,7 @@ private:
 #endif
     bool stdbyDialog( QString &stdbyStr );
     bool chanMapDialog( QString &cmFile );
+    void isTTLValid();
 };
 
 #endif  // SVGRAFSM_IMR_H

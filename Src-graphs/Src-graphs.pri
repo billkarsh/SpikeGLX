@@ -11,6 +11,7 @@ HEADERS += \
     $$PWD/GWSelectWidget.h \
     $$PWD/MGraph.h \
     $$PWD/MNavbar.h \
+    $$PWD/RasEventEditor.h \
     $$PWD/RasStats.h \
     $$PWD/RunToolbar.h \
     $$PWD/SOCtl.h \
@@ -44,6 +45,7 @@ SOURCES += \
     $$PWD/GWSelectWidget.cpp \
     $$PWD/MGraph.cpp \
     $$PWD/MNavbar.cpp \
+    $$PWD/RasEventEditor.cpp \
     $$PWD/RunToolbar.cpp \
     $$PWD/SOCtl.cpp \
     $$PWD/SOGraph.cpp \
@@ -59,6 +61,7 @@ SOURCES += \
     $$PWD/SVToolsMX.cpp \
     $$PWD/ToolBut.cpp \
     $$PWD/TSpikeEditor.cpp \
+    $$PWD/TSpikeSettings.cpp \
     $$PWD/TTLClr.cpp \
     $$PWD/WrapBuffer.cpp
 

@@ -21,7 +21,7 @@ SViewM_ImR::SViewM_ImR(
     int                 jpanel )
 {
     vw = new SVGrafsM_ImR( gw, p, ip, jpanel );
-    SVToolsM    *tb = new SVToolsMR( vw );
+    SVToolsM    *tb = new SVToolsMR( vw, p );
 
     vw->init( tb );
 

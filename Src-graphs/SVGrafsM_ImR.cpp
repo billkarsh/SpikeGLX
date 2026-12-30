@@ -18,6 +18,7 @@
 #include <QComboBox>
 #include <QSettings>
 #include <QMessageBox>
+#include <QTimer>
 
 
 /* ---------------------------------------------------------------- */
@@ -631,6 +632,19 @@ void SVGrafsM_ImR::getTspike( TSpikeSettings& T ) const
     T = tsp;
 }
 
+
+void SVGrafsM_ImR::setTTLClr( const TTLClrValN& T )
+{
+    QMutexLocker    ml( &drawMtx );
+    ttl = T;
+}
+
+
+void SVGrafsM_ImR::getTTLClr( TTLClrValN& T ) const
+{
+    T = ttl;
+}
+
 /* ---------------------------------------------------------------- */
 /* Public slots --------------------------------------------------- */
 /* ---------------------------------------------------------------- */
@@ -648,12 +662,14 @@ void SVGrafsM_ImR::sAveSelChanged( int sel )
 
 void SVGrafsM_ImR::rasNMaxChanged( int val )
 {
+    QMutexLocker    ml( &drawMtx );
     tsp.nMax = val;
 }
 
 
 void SVGrafsM_ImR::rasPMaxChanged( int val )
 {
+    QMutexLocker    ml( &drawMtx );
     tsp.pMax = val;
 }
 
@@ -870,6 +886,8 @@ void SVGrafsM_ImR::myInit()
     theM->addAction( refreshAction );
     theM->addAction( cTTLAction );
     theM->setContextMenuPolicy( Qt::ActionsContextMenu );
+
+    isTTLValid();
 }
 
 
@@ -979,16 +997,8 @@ void SVGrafsM_ImR::loadSettings()
     set.usrOrder    = settings.value( "usrOrder", true ).toBool();
     settings.endGroup();
 
-    settings.beginGroup( QString("Graphs_Tspk_Panel%1").arg( jpanel ) );
-    tsp.nFixT   = settings.value( "nFixT", 75 ).toInt();
-    tsp.pFixT   = settings.value( "pFixT", 75 ).toInt();
-    tsp.nMax    = settings.value( "nMax", 500 ).toInt();
-    tsp.pMax    = settings.value( "pMax", 500 ).toInt();
-    tsp.nDo     = settings.value( "nDo", true ).toBool();
-    tsp.pDo     = settings.value( "pDo", false ).toBool();
-    tsp.nFix    = settings.value( "nFix", true ).toBool();
-    tsp.pFix    = settings.value( "pFix", true ).toBool();
-    settings.endGroup();
+    tsp.loadSettings( settings, QString("Graphs_Tspk_Panel%1").arg( jpanel ) );
+    ttl.loadSettings( settings, QString("Graphs_TTL_%1")+QString("_Panel%1").arg( jpanel ), p );
 }
 
 
@@ -1012,16 +1022,8 @@ void SVGrafsM_ImR::saveSettings() const
     settings.setValue( "usrOrder", set.usrOrder );
     settings.endGroup();
 
-    settings.beginGroup( QString("Graphs_Tspk_Panel%1").arg( jpanel ) );
-    settings.setValue( "nFixT", tsp.nFixT );
-    settings.setValue( "pFixT", tsp.pFixT );
-    settings.setValue( "nMax", tsp.nMax );
-    settings.setValue( "pMax", tsp.pMax );
-    settings.setValue( "nDo", tsp.nDo );
-    settings.setValue( "pDo", tsp.pDo );
-    settings.setValue( "nFix", tsp.nFix );
-    settings.setValue( "pFix", tsp.pFix );
-    settings.endGroup();
+    tsp.saveSettings( settings, QString("Graphs_Tspk_Panel%1").arg( jpanel ) );
+    ttl.saveSettings( settings, QString("Graphs_TTL_%1")+QString("_Panel%1").arg( jpanel ) );
 }
 
 /* ---------------------------------------------------------------- */
@@ -1149,6 +1151,36 @@ bool SVGrafsM_ImR::chanMapDialog( QString &cmFile )
     }
 
     return false;
+}
+
+
+void SVGrafsM_ImR::isTTLValid()
+{
+    QString err,
+            clr[2] = {"Red", "Blue"};
+
+    for( int i = 0; i < 2; ++i ) {
+
+        QString E;
+
+        if( !ttl.clr[i].valid( E, clr[i], p ) ) {
+
+            if( err.isEmpty() )
+                err = E;
+            else {
+                err.append( "\n" );
+                err.append( E );
+            }
+        }
+    }
+
+    if( !err.isEmpty() ) {
+
+        QTimer::singleShot( 250, this, [this, err]()
+        {
+            QMessageBox::warning( this, "TTL Trigger Error(s)", err );
+        });
+    }
 }
 
 
