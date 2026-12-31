@@ -234,9 +234,10 @@ void SVShankViewTab::syncYPix( int y )
 void SVShankViewTab::ypixChanged( int y )
 {
     set.yPix = y;
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         SC->scroll()->setRowPix( y );
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
     SC->syncYPix( y );
 }
@@ -244,7 +245,8 @@ void SVShankViewTab::ypixChanged( int y )
 
 void SVShankViewTab::whatChanged( int i )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.what = i;
         SignalBlocker   b0(svTabUI->rngSB);
         svTabUI->TSB->setEnabled( !i );
@@ -253,47 +255,51 @@ void SVShankViewTab::whatChanged( int i )
         resetAccum( true );
         SC->scroll()->theV->colorPads( heat.sums(), 1e99 );
         SC->update();
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 }
 
 
 void SVShankViewTab::threshChanged( int t )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.thresh = -t;
         resetAccum( false );
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 }
 
 
 void SVShankViewTab::inarowChanged( int s )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.inarow = s;
         resetAccum( false );
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 }
 
 
 void SVShankViewTab::updtChanged( double s )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.updtSecs = s;
         setReqdChunks( s );
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 }
 
 
 void SVShankViewTab::rangeChanged( int r )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.rng[set.what] = r;
         color();
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 }
 
@@ -307,9 +313,10 @@ void SVShankViewTab::chanBut()
 
 void SVShankViewTab::shanksCheck( bool on )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.colorShanks = on;
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
     anat.colorShanks( SC->view(), on );
 }

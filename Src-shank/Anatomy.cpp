@@ -41,7 +41,7 @@ void Anatomy::parse( const QString &elems, const IMROTbl *roTbl, int sk )
         int         np  = slp.size();
 
         if( np != 6 ) {
-            rgnMtx.unlock();
+            ml.unlock();
             parse( "", roTbl, sk );
             return;
         }
@@ -76,12 +76,14 @@ void Anatomy::fillLegend( QTextEdit *leg ) const
 
     QMap<QString,QColor>    mlbl;
 
-    rgnMtx.lock();
+    {
+        QMutexLocker    ml( &rgnMtx );
+
         for( int i = 0, n = (int)rgn.size(); i < n; ++i ) {
             const AnatomyRgn   &R = rgn[i];
             mlbl[R.lbl] = QColor( R.r, R.g, R.b );
         }
-    rgnMtx.unlock();
+    }
 
 // Set text
 

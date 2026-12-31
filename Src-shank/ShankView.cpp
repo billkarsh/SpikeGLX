@@ -76,7 +76,8 @@ int ShankView::deltaWidth()
 
 void ShankView::setShankMap( const ShankMap *map )
 {
-    dataMtx.lock();
+    {
+        QMutexLocker    ml( &dataMtx );
         smap = map;
         map->inverseMap( ISM );
 
@@ -88,7 +89,7 @@ void ShankView::setShankMap( const ShankMap *map )
             vis_evn.assign( map->nc, 1 );
             vis_odd.assign( map->nc, 1 );
         }
-    dataMtx.unlock();
+    }
 
     resizePads();
 
@@ -101,9 +102,10 @@ void ShankView::setShankMap( const ShankMap *map )
 
 void ShankView::setSel( int ic, bool update )
 {
-    dataMtx.lock();
+    {
+        QMutexLocker    ml( &dataMtx );
         sel = ic;
-    dataMtx.unlock();
+    }
 
     if( update )
         updateNow();

@@ -324,9 +324,10 @@ void FVShankViewTab::syncYPix( int y )
 void FVShankViewTab::ypixChanged( int y )
 {
     set.yPix = y;
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         SC->scroll()->setRowPix( y );
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
     SC->syncYPix( y );
 }
@@ -334,9 +335,10 @@ void FVShankViewTab::ypixChanged( int y )
 
 void FVShankViewTab::gbldmxCheck( bool on )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.gbldmx = on;
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 
     emit dynamic_cast<FVShankCtl*>(SC)->gbldmxChanged();
@@ -349,9 +351,10 @@ void FVShankViewTab::gbldmxCheck( bool on )
 
 void FVShankViewTab::maxrowChanged( int r )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.maxrow = r;
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 
     emit dynamic_cast<FVShankCtl*>(SC)->maxrowChanged();
@@ -373,10 +376,11 @@ void FVShankViewTab::howChanged( int i )
             makeWorldMap();
 
         SC->view()->setSel( -1 );
-        SC->drawMtx.lock();
+        {
+            QMutexLocker    ml( &SC->drawMtx );
             SC->view()->setShankMap( MW );
             color();
-        SC->drawMtx.unlock();
+        }
         emit dynamic_cast<FVShankCtl*>(SC)->selChanged( sel );
     }
     else {
@@ -393,14 +397,15 @@ void FVShankViewTab::updtBut()
     FileViewerWindow *f = dynamic_cast<FileViewerWindow*>(SC->parent());
 
     if( f ) {
-        SC->drawMtx.lock();
+        {
+            QMutexLocker    ml( &SC->drawMtx );
             QGuiApplication::setOverrideCursor( QCursor(Qt::WaitCursor) );
             svySums[set.what] =
                 f->svyAllBanks(
                     set.what, set.thresh, set.inarow, set.maxrow, set.gbldmx );
             color();
             QGuiApplication::restoreOverrideCursor();
-        SC->drawMtx.unlock();
+        }
         SC->setStatus( "Updated" );
     }
 }
@@ -408,7 +413,8 @@ void FVShankViewTab::updtBut()
 
 void FVShankViewTab::whatChanged( int i )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
 
         set.what = i;
         SignalBlocker   b0(fvTabUI->rngSB);
@@ -419,11 +425,9 @@ void FVShankViewTab::whatChanged( int i )
 
         if( fvTabUI->howCB->currentIndex() ) {
             color();
-            SC->drawMtx.unlock();
             return;
         }
-
-    SC->drawMtx.unlock();
+    }
 
     emit dynamic_cast<FVShankCtl*>(SC)->feedMe( false );
 }
@@ -431,9 +435,10 @@ void FVShankViewTab::whatChanged( int i )
 
 void FVShankViewTab::threshChanged( int t )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.thresh = -t;
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 
     if( fvTabUI->howCB->currentIndex() )
@@ -443,9 +448,10 @@ void FVShankViewTab::threshChanged( int t )
 
 void FVShankViewTab::inarowChanged( int s )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.inarow = s;
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 
     if( fvTabUI->howCB->currentIndex() )
@@ -455,27 +461,28 @@ void FVShankViewTab::inarowChanged( int s )
 
 void FVShankViewTab::rangeChanged( int r )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.rng[set.what] = r;
         color();
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
 }
 
 
 void FVShankViewTab::chanBut()
 {
-    SC->drawMtx.lock();
-        SC->scroll()->scrollToSelected();
-    SC->drawMtx.unlock();
+   QMutexLocker    ml( &SC->drawMtx );
+   SC->scroll()->scrollToSelected();
 }
 
 
 void FVShankViewTab::shanksCheck( bool on )
 {
-    SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &SC->drawMtx );
         set.colorShanks = on;
-    SC->drawMtx.unlock();
+    }
     SC->saveSettings();
     anat.colorShanks( SC->view(), on );
 }
@@ -520,10 +527,11 @@ void FVShankViewTab::expBut()
     if( f.open( QIODevice::WriteOnly | QIODevice::Text ) ) {
 
         // Write file
-        SC->drawMtx.lock();
+        {
+            QMutexLocker    ml( &SC->drawMtx );
             const double *src = (how ? pSvy : heat.sums() );
             dynamic_cast<FVShankCtl*>(SC)->exportHeat( &f, src );
-        SC->drawMtx.unlock();
+        }
         SC->setStatus( "Export done" );
     }
     else {

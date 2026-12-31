@@ -98,9 +98,10 @@ void ShankEditTab::Click::drag( int s, int r )
         rView = newEdge;
     }
 
-    se->SC->drawMtx.lock();
+    {
+        QMutexLocker    ml( &se->SC->drawMtx );
         se->SC->scroll()->scrollToRow( rView );
-    se->SC->drawMtx.unlock();
+    }
 
     se->setSel( this->s, sel_ib, RAW );
 
