@@ -696,9 +696,10 @@ void ImAcqQFlt::enqueue( qint16 *D, int ntpts )
         if( lopass )
             lopass->applyBlockwiseMem( D, maxInt, ntpts, nC, 0, nAP );
 
-        carMtx.lock();
+        {
+            QMutexLocker    ml( &carMtx );
             car.gbl_dmx_tbl_auto( D, ntpts );
-        carMtx.unlock();
+        }
 
         Qf->enqueue( D, ntpts );
     }
@@ -2100,17 +2101,16 @@ void CimAcqImec::run()
 
 // Wait for threads to reach ready (sleep) state
 
-    acqShr.runMtx.lock();
     {
+        QMutexLocker    ml( &acqShr.runMtx );
         int nThd = (int)acqThd.size();
 
         while( acqShr.asleep < nThd ) {
-            acqShr.runMtx.unlock();
+            ml.unlock();
                 QThread::usleep( 10 );
-            acqShr.runMtx.lock();
+            ml.relock();
         }
     }
-    acqShr.runMtx.unlock();
 
 // -----
 // Start

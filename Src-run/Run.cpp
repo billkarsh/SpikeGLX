@@ -144,10 +144,11 @@ bool Run::grfIsUsrOrder( int js, int ip )
     GraphsWindow    *gw         = 0;
     bool            isUsrOrder  = false;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
         if( !vGW.empty() )
             gw = vGW[0].gw;
-    runMtx.unlock();
+    }
 
     if( gw ) {
         QMetaObject::invokeMethod(
@@ -168,10 +169,11 @@ void Run::grfRemoteSetsRunLE( const QString &fn )
 {
     GraphsWindow    *gw = 0;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
         if( !vGW.empty() )
             gw = vGW[0].gw;
-    runMtx.unlock();
+    }
 
     if( gw )
         gw->remoteSetRunLE( fn );
@@ -206,10 +208,11 @@ void Run::grfRemotePause( bool pause )
 {
     GraphsWindow    *gw = 0;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
         if( !vGW.empty() )
             gw = vGW[0].gw;
-    runMtx.unlock();
+    }
 
     if( gw )
         gw->remotePause( pause );
@@ -265,10 +268,11 @@ void Run::grfSetFocusMain()
 {
     GraphsWindow    *gw = 0;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
         if( !vGW.empty() )
             gw = vGW[0].gw;
-    runMtx.unlock();
+    }
 
     if( gw )
         gw->setFocus( Qt::OtherFocusReason );
@@ -279,24 +283,24 @@ void Run::grfShowSpikes( int gp, int ip, int ch )
 {
     GraphsWindow    *gw = 0;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
 
-    if( !imQf.size() ) {
+        if( !imQf.size() ) {
 
-        runMtx.unlock();
+            runMtx.unlock();
 
-        QMessageBox::information( 0, "Feature Not Enabled",
-            "The SpikeViewer reads data from the Filtered AP-band Buffers."
-            " You have to enable this feature on the IM Setup tab before"
-            " starting the run." );
+            QMessageBox::information( 0, "Feature Not Enabled",
+                "The SpikeViewer reads data from the Filtered AP-band Buffers."
+                " You have to enable this feature on the IM Setup tab before"
+                " starting the run." );
 
-        return;
+            return;
+        }
+
+        if( !vGW.empty() )
+            gw = vGW[0].gw;
     }
-
-    if( !vGW.empty() )
-        gw = vGW[0].gw;
-
-    runMtx.unlock();
 
     if( gw )
         gw->soSetChan( gp, ip, ch );
@@ -307,26 +311,26 @@ void Run::grfShowRaster( int jpanel, bool raster )
 {
     GraphsWindow    *gw = 0;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
 
-    // if( raster && !imQf.size() ) {
+        // if( raster && !imQf.size() ) {
 
-    //     runMtx.unlock();
+        //     runMtx.unlock();
 
-    //     QMessageBox::information( 0, "Feature Not Enabled",
-    //         "Raster view reads data from the Filtered AP-band Buffers."
-    //         " You have to enable this feature on the IM Setup tab before"
-    //         " starting the run." );
+        //     QMessageBox::information( 0, "Feature Not Enabled",
+        //         "Raster view reads data from the Filtered AP-band Buffers."
+        //         " You have to enable this feature on the IM Setup tab before"
+        //         " starting the run." );
 
-    //     return;
-    // }
+        //     return;
+        // }
 
-    if( jpanel > 1 && vGW.size() > 1 )
-        gw = vGW[1].gw;
-    else if( !vGW.empty() )
-        gw = vGW[0].gw;
-
-    runMtx.unlock();
+        if( jpanel > 1 && vGW.size() > 1 )
+            gw = vGW[1].gw;
+        else if( !vGW.empty() )
+            gw = vGW[0].gw;
+    }
 
     if( gw )
         gw->rasterSwitch( (jpanel & 1) == 0, raster );
@@ -337,10 +341,11 @@ void Run::grfShowColorTTL()
 {
     GraphsWindow    *gw = 0;
 
-    runMtx.lock();
+    {
+        QMutexLocker    ml( &runMtx );
         if( !vGW.empty() )
             gw = vGW[0].gw;
-    runMtx.unlock();
+    }
 
     if( gw )
         gw->getTTLColorCtl()->showDialog();

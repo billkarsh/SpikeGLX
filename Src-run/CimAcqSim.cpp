@@ -371,17 +371,16 @@ void CimAcqSim::run()
 
 // Wait for threads to reach ready (sleep) state
 
-    shr.runMtx.lock();
     {
+        QMutexLocker    ml( &shr.runMtx );
         int nThd = (int)imT.size();
 
         while( shr.asleep < nThd ) {
-            shr.runMtx.unlock();
+            ml.unlock();
                 QThread::usleep( 10 );
-            shr.runMtx.lock();
+            ml.relock();
         }
     }
-    shr.runMtx.unlock();
 
 // -----
 // Start

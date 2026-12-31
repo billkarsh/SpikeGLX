@@ -36,11 +36,10 @@ public:
 
     void atomicSleepWhenReady()
     {
-        runMtx.lock();
+        QMutexLocker    ml( &runMtx );
         ready = true;
         if( _canSleep )
             condRun.wait( &runMtx );
-        runMtx.unlock();
     }
 
     void wake()             {condRun.wakeAll();}

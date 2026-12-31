@@ -229,12 +229,13 @@ struct ImAcqShared {
     bool wait()
     {
         bool    run;
-        runMtx.lock();
+        {
+            QMutexLocker    ml( &runMtx );
             ++asleep;
             condWake.wait( &runMtx );
             ++awake;
             run = !stop;
-        runMtx.unlock();
+        }
         return run;
     }
 
@@ -246,9 +247,10 @@ struct ImAcqShared {
 
     void kill()
     {
-        runMtx.lock();
+        {
+            QMutexLocker    ml( &runMtx );
             stop = true;
-        runMtx.unlock();
+        }
         condWake.wakeAll();
     }
 };
