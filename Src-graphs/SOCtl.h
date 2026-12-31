@@ -60,7 +60,7 @@ public:
 
     bool pause( bool pause )
         {
-            QMutexLocker ml( &runMtx );
+            QMutexLocker    ml( &runMtx );
             bool was = paused;
             paused = pause;
             return was;
@@ -69,7 +69,7 @@ public:
         {QMutexLocker ml( &runMtx ); return paused;}
     void waitPaused()
         {
-            QMutexLocker ml( &runMtx );
+            QMutexLocker    ml( &runMtx );
             if( paused )    // wait for access to grp
                 QMutexLocker ml2( &grpMtx );
         }

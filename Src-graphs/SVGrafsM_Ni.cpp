@@ -134,12 +134,13 @@ void SVGrafsM_Ni::putSamps( vec_i16 &data, quint64 headCt )
     // Bandpass
     // --------
 
-    fltMtx.lock();
-    if( hipass )
-        hipass->applyBlockwiseMem( &data[0], MAX16BIT, ntpts, nC, 0, nNu );
-    if( lopass )
-        lopass->applyBlockwiseMem( &data[0], MAX16BIT, ntpts, nC, 0, nNu );
-    fltMtx.unlock();
+    {
+        QMutexLocker    ml( &fltMtx );
+        if( hipass )
+            hipass->applyBlockwiseMem( &data[0], MAX16BIT, ntpts, nC, 0, nNu );
+        if( lopass )
+            lopass->applyBlockwiseMem( &data[0], MAX16BIT, ntpts, nC, 0, nNu );
+    }
 
     // ------------------------------------------
     // LOCK MUTEX before accessing settings (set)
@@ -349,17 +350,16 @@ putData:
 // Update pseudo time axis
 // -----------------------
 
-    theX->spanMtx.lock();
+    {
+        QMutexLocker    ml( &theX->spanMtx );
+        double  span        = theX->spanSecs(),
+                TabsCursor  = (headCt + ntpts) / p.ni.srate,
+                TwinCursor  = span * theX->Y[0]->yval.cursor()
+                                / theX->Y[0]->yval.capacity();
 
-    double  span        = theX->spanSecs(),
-            TabsCursor  = (headCt + ntpts) / p.ni.srate,
-            TwinCursor  = span * theX->Y[0]->yval.cursor()
-                            / theX->Y[0]->yval.capacity();
-
-    theX->min_x = qMax( TabsCursor - TwinCursor, 0.0 );
-    theX->max_x = theX->min_x + span;
-
-    theX->spanMtx.unlock();
+        theX->min_x = qMax( TabsCursor - TwinCursor, 0.0 );
+        theX->max_x = theX->min_x + span;
+    }
 
 // ----
 // Draw
@@ -462,33 +462,34 @@ void SVGrafsM_Ni::bandSelChanged( int sel )
 {
     double  srate = p.ni.srate;
 
-    fltMtx.lock();
+    {
+        QMutexLocker    ml( &fltMtx );
 
-    if( hipass ) {
-        delete hipass;
-        hipass = 0;
+        if( hipass ) {
+            delete hipass;
+            hipass = 0;
+        }
+
+        if( lopass ) {
+            delete lopass;
+            lopass = 0;
+        }
+
+        if( !sel )
+            ;
+        else if( sel == 1 )
+            hipass = new Biquad( bq_type_highpass, 300/srate );
+        else {
+            hipass = new Biquad( bq_type_highpass, 0.1/srate );
+            lopass = new Biquad( bq_type_lowpass,  300/srate );
+        }
     }
 
-    if( lopass ) {
-        delete lopass;
-        lopass = 0;
+    {
+        QMutexLocker    ml( &drawMtx );
+        set.bandSel = sel;
+        saveSettings();
     }
-
-    if( !sel )
-        ;
-    else if( sel == 1 )
-        hipass = new Biquad( bq_type_highpass, 300/srate );
-    else {
-        hipass = new Biquad( bq_type_highpass, 0.1/srate );
-        lopass = new Biquad( bq_type_lowpass,  300/srate );
-    }
-
-    fltMtx.unlock();
-
-    drawMtx.lock();
-    set.bandSel = sel;
-    saveSettings();
-    drawMtx.unlock();
 
     if( set.binMaxOn )
         eraseGraphs();
@@ -691,13 +692,14 @@ void SVGrafsM_Ni::computeGraphMouseOverVars(
 
     double  gain = p.ni.chanGain( ic );
 
-    y       = scalePlotValue( y, gain );
+    y = scalePlotValue( y, gain );
 
-    drawMtx.lock();
-    mean    = scalePlotValue( stat.mean(), gain );
-    stdev   = scalePlotValue( stat.stdDev(), gain );
-    rms     = scalePlotValue( stat.rms(), gain );
-    drawMtx.unlock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        mean    = scalePlotValue( stat.mean(), gain );
+        stdev   = scalePlotValue( stat.stdDev(), gain );
+        rms     = scalePlotValue( stat.rms(), gain );
+    }
 
     vmax = p.ni.range.rmax / (ic2Y[ic].yscl * gain);
     unit = "V";

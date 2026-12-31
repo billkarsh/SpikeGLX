@@ -150,9 +150,10 @@ void MGraphX::setSpanSecs( double t, double srate )
     sprintf( buf, "%g", t );
     sscanf( buf, "%lf", &t );
 
-    spanMtx.lock();
-    max_x = min_x + t;
-    spanMtx.unlock();
+    {
+        QMutexLocker    ml( &spanMtx );
+        max_x = min_x + t;
+    }
 
 // -------------------
 // Init points buffers
@@ -162,11 +163,12 @@ void MGraphX::setSpanSecs( double t, double srate )
     QRect   rect    = QApplication::primaryScreen()->geometry();
     int     maxDim  = 2 * qMax( rect.width(), rect.height() );
 
-    dsmpMtx.lock();
-    dwnSmp = int(spanSmp/maxDim);
-    if( dwnSmp < 1 )
-        dwnSmp = 1;
-    dsmpMtx.unlock();
+    {
+        QMutexLocker    ml( &dsmpMtx );
+        dwnSmp = int(spanSmp/maxDim);
+        if( dwnSmp < 1 )
+            dwnSmp = 1;
+    }
 
     uint    newSize = uint(ceil( spanSmp/dwnSmp ));
 
@@ -660,9 +662,10 @@ int MGraph::evtCoords( double &x, double &y, QMouseEvent *evt, int ny )
 //
 void MGraph::win2LogicalCoords( double &x, double &y, int iy )
 {
-    X->spanMtx.lock();
-    x = X->min_x + x * X->spanSecs() / width();
-    X->spanMtx.unlock();
+    {
+        QMutexLocker    ml( &X->spanMtx );
+        x = X->min_x + x * X->spanSecs() / width();
+    }
 
 // Remap [B,T] from [ypxPerGrf,0] to [-1,1] as follows:
 // - Div by ypxPerGrf:  [1,0]
@@ -1289,23 +1292,23 @@ void MGraph::drawPointsMain()
 // Cursor
 // ------
 
-    X->spanMtx.lock();
+    {
+        QMutexLocker    ml( &X->spanMtx );
 
-    if( X->drawCursor
-        && ny
-        && X->spanSecs() >= 0.329
-        && X->Y[0]->yval.size() ) {
+        if( X->drawCursor
+            && ny
+            && X->spanSecs() >= 0.329
+            && X->Y[0]->yval.size() ) {
 
-        QColor  c( 0xa0, 0xa0, 0xa0 );
-        glColor4f( c.redF(), c.greenF(), c.blueF(), c.alphaF() );
+            QColor  c( 0xa0, 0xa0, 0xa0 );
+            glColor4f( c.redF(), c.greenF(), c.blueF(), c.alphaF() );
 
-        GLfloat x   = X->Y[0]->yval.cursor();
-        GLfloat h[] = {x, -1.0f, x, 1.0f};
-        glVertexPointer( 2, GL_FLOAT, 0, h );
-        glDrawArrays( GL_LINES, 0, 2 );
+            GLfloat x   = X->Y[0]->yval.cursor();
+            GLfloat h[] = {x, -1.0f, x, 1.0f};
+            glVertexPointer( 2, GL_FLOAT, 0, h );
+            glDrawArrays( GL_LINES, 0, 2 );
+        }
     }
-
-    X->spanMtx.unlock();
 
 // -------
 // Restore

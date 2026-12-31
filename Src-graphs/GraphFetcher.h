@@ -48,7 +48,7 @@ public:
 
     bool hardPause( bool pause )
         {
-            QMutexLocker ml( &runMtx );
+            QMutexLocker    ml( &runMtx );
             bool was = hardPaused;
             hardPaused = pause;
             return was;
@@ -59,9 +59,9 @@ public:
         {QMutexLocker ml( &runMtx ); return hardPaused || softPaused;}
     void waitPaused()
         {
-            QMutexLocker ml( &runMtx );
+            QMutexLocker    ml( &runMtx );
             if( hardPaused || softPaused )  // wait for access to gfs
-                QMutexLocker ml2( &gfsMtx );
+                QMutexLocker    ml2( &gfsMtx );
         }
 
     void stop()             {QMutexLocker ml( &runMtx ); pleaseStop = true;}

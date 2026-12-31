@@ -263,40 +263,40 @@ int DataSource::read( vec_i16 &dst, qint64 smp0, int nsmp )
 {
     bool    reload;
 
-    bmMtx.lock();
+    {
+        QMutexLocker    ml( &bmMtx );
 
-    if( smp0 >= flen ) {
+        if( smp0 >= flen ) {
 
-        // no samples this time
-        nsmp = 0;
+            // no samples this time
+            nsmp = 0;
 
-        // force load (handles EOF)
-        buf0 = 0;
-        smp0 = flen - 1;
-    }
-    else {
+            // force load (handles EOF)
+            buf0 = 0;
+            smp0 = flen - 1;
+        }
+        else {
 
-        // EOF clips nsmp
-        if( smp0 + nsmp > flen )
-            nsmp = flen - smp0;
+            // EOF clips nsmp
+            if( smp0 + nsmp > flen )
+                nsmp = flen - smp0;
 
-        // not in buf?
-        if( smp0 < buf0 || smp0 + nsmp > buf0 + blen ) {
-            bmMtx.unlock();
-            load( smp0 );
-            bmMtx.lock();
+            // not in buf?
+            if( smp0 < buf0 || smp0 + nsmp > buf0 + blen ) {
+                ml.unlock();
+                load( smp0 );
+                ml.relock();
+            }
+
+            vec_i16::iterator   s0 = bufm.begin() + nC*(smp0-buf0);
+            dst.insert( dst.end(), s0, s0 + nC*nsmp );
         }
 
-        vec_i16::iterator   s0 = bufm.begin() + nC*(smp0-buf0);
-        dst.insert( dst.end(), s0, s0 + nC*nsmp );
+        if( smp0 >= sprv )
+            reload = smp0 > buf0 + blen - trig;
+        else
+            reload = smp0 < buf0 + trig;
     }
-
-    if( smp0 >= sprv )
-        reload = smp0 > buf0 + blen - trig;
-    else
-        reload = smp0 < buf0 + trig;
-
-    bmMtx.unlock();
 
     if( T ) {
         delete T;

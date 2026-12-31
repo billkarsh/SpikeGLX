@@ -436,14 +436,14 @@ void SVGrafsM::showColorDialog()
 
         int iclr = (int)theX->yColor.size();
 
-        drawMtx.lock();
-        theX->dataMtx.lock();
-
-        theX->yColor.push_back( c );
-        Y.iclr = iclr;
-
-        theX->dataMtx.unlock();
-        drawMtx.unlock();
+        {
+            QMutexLocker    ml( &drawMtx );
+            {
+                QMutexLocker    ml2( &theX->dataMtx );
+                theX->yColor.push_back( c );
+                Y.iclr = iclr;
+            }
+        }
 
         theM->update();
         tb->update();
@@ -712,15 +712,15 @@ void SVGrafsM::selectChan( int ic )
         return;
 
     if( ic != selected ) {
-
         selected = ic;
         tb->setSelName( myChanName( ic ) );
         tb->update();
     }
 
-    theX->dataMtx.lock();
-    theX->setYSelByUsrChan( ic );
-    theX->dataMtx.unlock();
+    {
+        QMutexLocker    ml( &theX->dataMtx );
+        theX->setYSelByUsrChan( ic );
+    }
 
     theM->update();
 }
@@ -837,41 +837,42 @@ void SVGrafsM::initGraphs()
 //
 void SVGrafsM::pageChange( int first, bool internUpdateTimes )
 {
-    drawMtx.lock();
-    theX->dataMtx.lock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        {
+            QMutexLocker    ml2( &theX->dataMtx );
 
-    theX->Y.clear();
+            theX->Y.clear();
 
-    if( maximized >= 0 ) {
+            if( maximized >= 0 ) {
 
-        theX->fixedNGrf = 1;
-        theX->Y.push_back( &ic2Y[maximized] );
-    }
-    else {
+                theX->fixedNGrf = 1;
+                theX->Y.push_back( &ic2Y[maximized] );
+            }
+            else {
 
-        theX->fixedNGrf = 0;
+                theX->fixedNGrf = 0;
 
-        for( int ig = first, nG = (int)ic2Y.size(); ig < nG; ++ig ) {
+                for( int ig = first, nG = (int)ic2Y.size(); ig < nG; ++ig ) {
 
-            theX->Y.push_back( &ic2Y[ig2ic[ig]] );
+                    theX->Y.push_back( &ic2Y[ig2ic[ig]] );
 
-            if( ++theX->fixedNGrf >= set.navNChan )
-                break;
+                    if( ++theX->fixedNGrf >= set.navNChan )
+                        break;
+                }
+            }
+
+            update_ic2iy( first );
+
+            theX->calcYpxPerGrf();
+            theX->setYSelByUsrChan( selected );
+
+            if( internUpdateTimes || externUpdateTimes ) {
+                setGraphTimeSecs();
+                externUpdateTimes = false;
+            }
         }
     }
-
-    update_ic2iy( first );
-
-    theX->calcYpxPerGrf();
-    theX->setYSelByUsrChan( selected );
-
-    if( internUpdateTimes || externUpdateTimes ) {
-        setGraphTimeSecs();
-        externUpdateTimes = false;
-    }
-
-    theX->dataMtx.unlock();
-    drawMtx.unlock();
 
     theM->update();
 }

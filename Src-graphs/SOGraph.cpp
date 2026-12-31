@@ -38,7 +38,7 @@ void SOGraph::addWave( const float *src, qint64 sampIdx )
 {
 #define RETIRESECS  30
 
-    QMutexLocker ml( &dataMtx );
+    QMutexLocker    ml( &dataMtx );
 
     if( sampIdx < 0 ) {
 

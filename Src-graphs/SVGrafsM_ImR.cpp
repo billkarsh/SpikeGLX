@@ -162,10 +162,11 @@ void SVGrafsM_ImR::putSamps( vec_i16 &data, quint64 headCt )
     // AP bandpass
     // -----------
 
-    fltMtx.lock();
-    if( hipass )
-        hipass->applyBlockwiseMem( &data[0], maxInt, ntpts, nC, 0, nAP );
-    fltMtx.unlock();
+    {
+        QMutexLocker    ml( &fltMtx );
+        if( hipass )
+            hipass->applyBlockwiseMem( &data[0], maxInt, ntpts, nC, 0, nAP );
+    }
 
     // ------------------------------------------
     // LOCK MUTEX before accessing settings (set)
@@ -456,17 +457,16 @@ putData:
 // Update pseudo time axis
 // -----------------------
 
-    theX->spanMtx.lock();
+    {
+        QMutexLocker    ml( &theX->spanMtx );
+        double  span        = theX->spanSecs(),
+                TabsCursor  = (headCt + ntpts) / E.srate,
+                TwinCursor  = span * theX->Y[0]->yval.cursor()
+                                / theX->Y[0]->yval.capacity();
 
-    double  span        = theX->spanSecs(),
-            TabsCursor  = (headCt + ntpts) / E.srate,
-            TwinCursor  = span * theX->Y[0]->yval.cursor()
-                            / theX->Y[0]->yval.capacity();
-
-    theX->min_x = qMax( TabsCursor - TwinCursor, 0.0 );
-    theX->max_x = theX->min_x + span;
-
-    theX->spanMtx.unlock();
+        theX->min_x = qMax( TabsCursor - TwinCursor, 0.0 );
+        theX->max_x = theX->min_x + span;
+    }
 
 // ----
 // Draw

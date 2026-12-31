@@ -243,17 +243,16 @@ void SVGrafsM_Ob::putSamps( vec_i16 &data, quint64 headCt )
 // Update pseudo time axis
 // -----------------------
 
-    theX->spanMtx.lock();
+    {
+        QMutexLocker    ml( &theX->spanMtx );
+        double  span        = theX->spanSecs(),
+                TabsCursor  = (headCt + ntpts) / p.stream_rate( jsOB, ip ),
+                TwinCursor  = span * theX->Y[0]->yval.cursor()
+                                / theX->Y[0]->yval.capacity();
 
-    double  span        = theX->spanSecs(),
-            TabsCursor  = (headCt + ntpts) / p.stream_rate( jsOB, ip ),
-            TwinCursor  = span * theX->Y[0]->yval.cursor()
-                            / theX->Y[0]->yval.capacity();
-
-    theX->min_x = qMax( TabsCursor - TwinCursor, 0.0 );
-    theX->max_x = theX->min_x + span;
-
-    theX->spanMtx.unlock();
+        theX->min_x = qMax( TabsCursor - TwinCursor, 0.0 );
+        theX->max_x = theX->min_x + span;
+    }
 
 // ----
 // Draw
@@ -489,13 +488,14 @@ void SVGrafsM_Ob::computeGraphMouseOverVars(
 {
     const GraphStats    &stat = ic2stat[ic];
 
-    y       = scalePlotValue( y );
+    y = scalePlotValue( y );
 
-    drawMtx.lock();
-    mean    = scalePlotValue( stat.mean() );
-    stdev   = scalePlotValue( stat.stdDev() );
-    rms     = scalePlotValue( stat.rms() );
-    drawMtx.unlock();
+    {
+        QMutexLocker    ml( &drawMtx );
+        mean    = scalePlotValue( stat.mean() );
+        stdev   = scalePlotValue( stat.stdDev() );
+        rms     = scalePlotValue( stat.rms() );
+    }
 
     vmax = p.im.get_iStrOneBox( ip ).range.rmax / ic2Y[ic].yscl;
     unit = "V";

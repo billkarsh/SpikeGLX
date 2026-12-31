@@ -605,9 +605,10 @@ void SOCtl::pSBChanged( int i, int v, int ch )
     bool wasPaused = fetch->pause( true );
     fetch->waitPaused();
 
-        G.grf->dataMtx.lock();
+        {
+            QMutexLocker    ml( &G.grf->dataMtx );
             G.grf->sRate = p.im.prbj[v].srate;
-        G.grf->dataMtx.unlock();
+        }
         G.grf->clear();
         fetch->setGroups( grp, p );
 
@@ -652,9 +653,10 @@ void SOCtl::tSBChanged( int i, int v )
 void SOCtl::ySBChanged( int i, int v )
 {
     SOGroup &G = grp[i];
-    G.grf->dataMtx.lock();
+    {
+        QMutexLocker    ml( &G.grf->dataMtx );
         G.grf->yscl = v;
-    G.grf->dataMtx.unlock();
+    }
     G.grf->update();
     saveSettings();
 }

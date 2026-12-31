@@ -223,11 +223,12 @@ void ColorTTLCtl::okBut()
     if( valid( err ) ) {
 
         // Enact new settings
-        setMtx.lock();
+        {
+            QMutexLocker    ml( &setMtx );
             wkSet = uiSet;
             resetState();
             saveSettings();
-        setMtx.unlock();
+        }
 
         dlg->accept();
     }
@@ -616,10 +617,11 @@ void ColorTTLCtl::processEvents(
                     state[clr]  = 1;
                     nextCt     += wkSet.inarow;
 
-                    src->X->spanMtx.lock();
-                    src->X->evQ[clr].push_back(
-                        EvtSpan( start, start + wkSet.minSecs ) );
-                    src->X->spanMtx.unlock();
+                    {
+                        QMutexLocker    ml( &src->X->spanMtx );
+                        src->X->evQ[clr].push_back(
+                            EvtSpan( start, start + wkSet.minSecs ) );
+                    }
 
                     if( dst ) {
                         start = DST_TREL( ct );
@@ -650,9 +652,10 @@ void ColorTTLCtl::processEvents(
             quint64 ct  = headCt + (found ? nextCt : ntpts-1);
             double  end = ct / src->Q->sRate();
 
-            src->X->spanMtx.lock();
-            src->X->evQExtendLast( end, wkSet.minSecs, clr );
-            src->X->spanMtx.unlock();
+            {
+                QMutexLocker    ml( &src->X->spanMtx );
+                src->X->evQExtendLast( end, wkSet.minSecs, clr );
+            }
 
             if( dst ) {
                 end = DST_TREL( ct );
