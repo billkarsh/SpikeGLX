@@ -61,17 +61,35 @@ ColorTTLCtl::ColorTTLCtl( QObject *parent, const DAQ::Params &p )
     UIN.minSecsSB = cttlUI->widthSB;
     UIN.inarowSB  = cttlUI->inarowSB;
 
-    ConnectUI( cttlUI->C0GB, SIGNAL(clicked(bool)), this, SLOT(C0GBClicked()) );
-    ConnectUI( cttlUI->C1GB, SIGNAL(clicked(bool)), this, SLOT(C1GBClicked()) );
-    ConnectUI( cttlUI->C2GB, SIGNAL(clicked(bool)), this, SLOT(C2GBClicked()) );
-    ConnectUI( cttlUI->C3GB, SIGNAL(clicked(bool)), this, SLOT(C3GBClicked()) );
+    connect( cttlUI->C0GB, &QGroupBox::clicked, this, [this]() {
+        UIN.ui1[0].analogCBChanged( uiSet.clr[0], false );
+    });
+    connect( cttlUI->C1GB, &QGroupBox::clicked, this, [this]() {
+        UIN.ui1[1].analogCBChanged( uiSet.clr[1], false );
+    });
+    connect( cttlUI->C2GB, &QGroupBox::clicked, this, [this]() {
+        UIN.ui1[2].analogCBChanged( uiSet.clr[2], false );
+    });
+    connect( cttlUI->C3GB, &QGroupBox::clicked, this, [this]() {
+        UIN.ui1[3].analogCBChanged( uiSet.clr[3], false );
+    });
 
-    ConnectUI( cttlUI->analog0CB, SIGNAL(currentIndexChanged(int)), this, SLOT(ana0CBChanged()) );
-    ConnectUI( cttlUI->analog1CB, SIGNAL(currentIndexChanged(int)), this, SLOT(ana1CBChanged()) );
-    ConnectUI( cttlUI->analog2CB, SIGNAL(currentIndexChanged(int)), this, SLOT(ana2CBChanged()) );
-    ConnectUI( cttlUI->analog3CB, SIGNAL(currentIndexChanged(int)), this, SLOT(ana3CBChanged()) );
+    connect( cttlUI->analog0CB, &QComboBox::currentIndexChanged, this, [this]() {
+        UIN.ui1[0].analogCBChanged( uiSet.clr[0], true );
+    });
+    connect( cttlUI->analog1CB, &QComboBox::currentIndexChanged, this, [this]() {
+        UIN.ui1[1].analogCBChanged( uiSet.clr[1], true );
+    });
+    connect( cttlUI->analog2CB, &QComboBox::currentIndexChanged, this, [this]() {
+        UIN.ui1[2].analogCBChanged( uiSet.clr[2], true );
+    });
+    connect( cttlUI->analog3CB, &QComboBox::currentIndexChanged, this, [this]() {
+        UIN.ui1[3].analogCBChanged( uiSet.clr[3], true );
+    });
 
-    ConnectUI( cttlUI->helpBut, SIGNAL(clicked()), this, SLOT(helpBut()) );
+    connect( cttlUI->helpBut, &QPushButton::clicked, this, []() {
+        showHelp( "ColorTTL_Help" );
+    });
     ConnectUI( cttlUI->buttonBox, SIGNAL(accepted()), this, SLOT(okBut()) );
 }
 
@@ -155,60 +173,6 @@ void ColorTTLCtl::scanBlock(
 
     if( eventsScanningThisStream( X, vClr, js, ip ) )
         processEvents( data, headCt, nC, vClr, js, ip );
-}
-
-
-void ColorTTLCtl::C0GBClicked()
-{
-    UIN.ui1[0].analogCBChanged( uiSet.clr[0], false );
-}
-
-
-void ColorTTLCtl::C1GBClicked()
-{
-    UIN.ui1[1].analogCBChanged( uiSet.clr[1], false );
-}
-
-
-void ColorTTLCtl::C2GBClicked()
-{
-    UIN.ui1[2].analogCBChanged( uiSet.clr[2], false );
-}
-
-
-void ColorTTLCtl::C3GBClicked()
-{
-    UIN.ui1[3].analogCBChanged( uiSet.clr[3], false );
-}
-
-
-void ColorTTLCtl::ana0CBChanged()
-{
-    UIN.ui1[0].analogCBChanged( uiSet.clr[0], true );
-}
-
-
-void ColorTTLCtl::ana1CBChanged()
-{
-    UIN.ui1[1].analogCBChanged( uiSet.clr[1], true );
-}
-
-
-void ColorTTLCtl::ana2CBChanged()
-{
-    UIN.ui1[2].analogCBChanged( uiSet.clr[2], true );
-}
-
-
-void ColorTTLCtl::ana3CBChanged()
-{
-    UIN.ui1[3].analogCBChanged( uiSet.clr[3], true );
-}
-
-
-void ColorTTLCtl::helpBut()
-{
-    showHelp( "ColorTTL_Help" );
 }
 
 

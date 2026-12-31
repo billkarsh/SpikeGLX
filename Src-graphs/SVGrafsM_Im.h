@@ -53,15 +53,6 @@ private slots:
     void externSelectChan( int ic, bool shift );
     void colorTraces();
 
-    void setTraces();
-    void setRaster();
-    void setAudioL();
-    void setAudioB();
-    void setAudioR();
-    void setSpike1();
-    void setSpike2();
-    void setSpike3();
-    void setSpike4();
     void editStdby();
     void editChanMap();
     void editSaved( QString sInit = QString() );

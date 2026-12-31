@@ -39,9 +39,6 @@ private slots:
 
     void externSelectChan( int ic );
 
-    void setAudioL();
-    void setAudioB();
-    void setAudioR();
     void editChanMap();
     void editSaved();
 

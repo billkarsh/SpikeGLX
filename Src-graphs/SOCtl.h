@@ -125,25 +125,6 @@ public:
 signals:
     void closed( QWidget *w );
 
-private slots:
-    void pSB0Changed( int v );
-    void pSB1Changed( int v );
-    void pSB2Changed( int v );
-    void pSB3Changed( int v );
-    void cSB0Changed( int v );
-    void cSB1Changed( int v );
-    void cSB2Changed( int v );
-    void cSB3Changed( int v );
-    void tSB0Changed( int v );
-    void tSB1Changed( int v );
-    void tSB2Changed( int v );
-    void tSB3Changed( int v );
-    void ySB0Changed( int v );
-    void ySB1Changed( int v );
-    void ySB2Changed( int v );
-    void ySB3Changed( int v );
-    void helpBut();
-
 protected:
     virtual bool eventFilter( QObject *watched, QEvent *event );
     virtual void keyPressEvent( QKeyEvent *e );

@@ -42,31 +42,47 @@ SVGrafsM_ImR::SVGrafsM_ImR(
     vshana.resize( p.im.prbj[ip].roTbl->nShank() );
 
     tracesAction = new QAction( "Traces", this );
-    ConnectUI( tracesAction, SIGNAL(triggered()), this, SLOT(setTraces()) );
+    connect( tracesAction, &QAction::triggered, this, [jpanel]() {
+        mainApp()->getRun()->grfShowRaster( jpanel, false );
+    }, Qt::QueuedConnection );
 
     rasterAction = new QAction( "Raster", this );
-    ConnectUI( rasterAction, SIGNAL(triggered()), this, SLOT(setRaster()) );
+    rasterAction->setEnabled( false );
 
     audioLAction = new QAction( "Listen Left Ear", this );
-    ConnectUI( audioLAction, SIGNAL(triggered()), this, SLOT(setAudioL()) );
-
-    audioBAction = new QAction( "Listen Both Ears", this );
-    ConnectUI( audioBAction, SIGNAL(triggered()), this, SLOT(setAudioB()) );
+    connect( audioLAction, &QAction::triggered, this, [this]() {
+        setAudio( -1 );
+    });
 
     audioRAction = new QAction( "Listen Right Ear", this );
-    ConnectUI( audioRAction, SIGNAL(triggered()), this, SLOT(setAudioR()) );
+    connect( audioRAction, &QAction::triggered, this, [this]() {
+        setAudio( 1 );
+    });
+
+    audioBAction = new QAction( "Listen Both Ears", this );
+    connect( audioBAction, &QAction::triggered, this, [this]() {
+        setAudio( 0 );
+    });
 
     spike1Action = new QAction( "Spike Viewer 1", this );
-    ConnectUI( spike1Action, SIGNAL(triggered()), this, SLOT(setSpike1()) );
+    connect( spike1Action, &QAction::triggered, this, [this]() {
+        setSpike( 1 );
+    });
 
     spike2Action = new QAction( "Spike Viewer 2", this );
-    ConnectUI( spike2Action, SIGNAL(triggered()), this, SLOT(setSpike2()) );
+    connect( spike2Action, &QAction::triggered, this, [this]() {
+        setSpike( 2 );
+    });
 
     spike3Action = new QAction( "Spike Viewer 3", this );
-    ConnectUI( spike3Action, SIGNAL(triggered()), this, SLOT(setSpike3()) );
+    connect( spike3Action, &QAction::triggered, this, [this]() {
+        setSpike( 3 );
+    });
 
     spike4Action = new QAction( "Spike Viewer 4", this );
-    ConnectUI( spike4Action, SIGNAL(triggered()), this, SLOT(setSpike4()) );
+    connect( spike4Action, &QAction::triggered, this, [this]() {
+        setSpike( 4 );
+    });
 
     stdbyAction = new QAction( "Edit Channel On/Off...", this );
     stdbyAction->setEnabled( p.mode.manOvInitOff );
@@ -690,7 +706,7 @@ void SVGrafsM_ImR::myClickGraph( double x, double y, int iy )
     }
 
     if( mainApp()->getAOCtl()->isClickPlay() )
-        setAudioB();
+        setAudio( 0 );
 }
 
 
@@ -721,7 +737,7 @@ void SVGrafsM_ImR::externSelectChan( int ic, bool shift )
         shankCtl->selChan( icUnshift, myChanName( ic ) );
 
         if( mainApp()->getAOCtl()->isClickPlay() )
-            setAudioB();
+            setAudio( 0 );
     }
 }
 
@@ -731,60 +747,6 @@ void SVGrafsM_ImR::colorTraces()
     QMutexLocker    ml( &drawMtx );
     QMutexLocker    ml2( &theX->dataMtx );
     shankCtl->colorTraces( theX, ic2Y );
-}
-
-
-void SVGrafsM_ImR::setTraces()
-{
-    mainApp()->getRun()->grfShowRaster( jpanel, false );
-}
-
-
-void SVGrafsM_ImR::setRaster()
-{
-    return;
-}
-
-
-void SVGrafsM_ImR::setAudioL()
-{
-    setAudio( -1 );
-}
-
-
-void SVGrafsM_ImR::setAudioB()
-{
-    setAudio( 0 );
-}
-
-
-void SVGrafsM_ImR::setAudioR()
-{
-    setAudio( 1 );
-}
-
-
-void SVGrafsM_ImR::setSpike1()
-{
-    setSpike( 1 );
-}
-
-
-void SVGrafsM_ImR::setSpike2()
-{
-    setSpike( 2 );
-}
-
-
-void SVGrafsM_ImR::setSpike3()
-{
-    setSpike( 3 );
-}
-
-
-void SVGrafsM_ImR::setSpike4()
-{
-    setSpike( 4 );
 }
 
 

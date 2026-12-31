@@ -41,13 +41,19 @@ SVGrafsM_Ni::SVGrafsM_Ni(
     }
 
     audioLAction = new QAction( "Listen Left Ear", this );
-    ConnectUI( audioLAction, SIGNAL(triggered()), this, SLOT(setAudioL()) );
-
-    audioBAction = new QAction( "Listen Both Ears", this );
-    ConnectUI( audioBAction, SIGNAL(triggered()), this, SLOT(setAudioB()) );
+    connect( audioLAction, &QAction::triggered, this, [this]() {
+        setAudio( -1 );
+    });
 
     audioRAction = new QAction( "Listen Right Ear", this );
-    ConnectUI( audioRAction, SIGNAL(triggered()), this, SLOT(setAudioR()) );
+    connect( audioRAction, &QAction::triggered, this, [this]() {
+        setAudio( 1 );
+    });
+
+    audioBAction = new QAction( "Listen Both Ears", this );
+    connect( audioBAction, &QAction::triggered, this, [this]() {
+        setAudio( 0 );
+    });
 
     sortAction = new QAction( "Edit Channel Order...", this );
     sortAction->setEnabled( p.mode.manOvInitOff );
@@ -544,24 +550,6 @@ void SVGrafsM_Ni::externSelectChan( int ic )
         if( shankCtl )
             shankCtl->selChan( ic, myChanName( ic ) );
     }
-}
-
-
-void SVGrafsM_Ni::setAudioL()
-{
-    setAudio( -1 );
-}
-
-
-void SVGrafsM_Ni::setAudioB()
-{
-    setAudio( 0 );
-}
-
-
-void SVGrafsM_Ni::setAudioR()
-{
-    setAudio( 1 );
 }
 
 

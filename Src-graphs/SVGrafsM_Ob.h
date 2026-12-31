@@ -33,9 +33,6 @@ private slots:
     virtual void myClickGraph( double x, double y, int iy );
     virtual void myRClickGraph( double x, double y, int iy );
 
-    void setAudioL();
-    void setAudioB();
-    void setAudioR();
     void editChanMap();
     void editSaved();
 

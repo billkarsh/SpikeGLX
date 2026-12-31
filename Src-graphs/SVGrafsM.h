@@ -91,8 +91,8 @@ protected:
     MGraph                  *theM;
     MGraphX                 *theX;
     QAction                 *audioLAction,
-                            *audioBAction,
                             *audioRAction,
+                            *audioBAction,
                             *sortAction,
                             *saveAction,
                             *refreshAction,

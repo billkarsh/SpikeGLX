@@ -72,15 +72,6 @@ public:
         int             ip );
 
 private slots:
-    void C0GBClicked();
-    void C1GBClicked();
-    void C2GBClicked();
-    void C3GBClicked();
-    void ana0CBChanged();
-    void ana1CBChanged();
-    void ana2CBChanged();
-    void ana3CBChanged();
-    void helpBut();
     void okBut();
 
 private:

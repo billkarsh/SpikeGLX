@@ -346,27 +346,61 @@ void SOCtl::init()
 
     saveSettings();
 
-    ConnectUI( soUI->pSB0, SIGNAL(valueChanged(int)), this, SLOT(pSB0Changed(int)) );
-    ConnectUI( soUI->pSB1, SIGNAL(valueChanged(int)), this, SLOT(pSB1Changed(int)) );
-    ConnectUI( soUI->pSB2, SIGNAL(valueChanged(int)), this, SLOT(pSB2Changed(int)) );
-    ConnectUI( soUI->pSB3, SIGNAL(valueChanged(int)), this, SLOT(pSB3Changed(int)) );
+    connect( soUI->pSB0, &QSpinBox::valueChanged, this, [this]( int v ) {
+        pSBChanged( 0, v, -1 );
+    });
+    connect( soUI->pSB1, &QSpinBox::valueChanged, this, [this]( int v ) {
+        pSBChanged( 1, v, -1 );
+    });
+    connect( soUI->pSB2, &QSpinBox::valueChanged, this, [this]( int v ) {
+        pSBChanged( 2, v, -1 );
+    });
+    connect( soUI->pSB3, &QSpinBox::valueChanged, this, [this]( int v ) {
+        pSBChanged( 3, v, -1 );
+    });
 
-    ConnectUI( soUI->cSB0, SIGNAL(valueChanged(int)), this, SLOT(cSB0Changed(int)) );
-    ConnectUI( soUI->cSB1, SIGNAL(valueChanged(int)), this, SLOT(cSB1Changed(int)) );
-    ConnectUI( soUI->cSB2, SIGNAL(valueChanged(int)), this, SLOT(cSB2Changed(int)) );
-    ConnectUI( soUI->cSB3, SIGNAL(valueChanged(int)), this, SLOT(cSB3Changed(int)) );
+    connect( soUI->cSB0, &QSpinBox::valueChanged, this, [this]( int v ) {
+        cSBChanged( 0, v );
+    });
+    connect( soUI->cSB1, &QSpinBox::valueChanged, this, [this]( int v ) {
+        cSBChanged( 1, v );
+    });
+    connect( soUI->cSB2, &QSpinBox::valueChanged, this, [this]( int v ) {
+        cSBChanged( 2, v );
+    });
+    connect( soUI->cSB3, &QSpinBox::valueChanged, this, [this]( int v ) {
+        cSBChanged( 3, v );
+    });
 
-    ConnectUI( soUI->tSB0, SIGNAL(valueChanged(int)), this, SLOT(tSB0Changed(int)) );
-    ConnectUI( soUI->tSB1, SIGNAL(valueChanged(int)), this, SLOT(tSB1Changed(int)) );
-    ConnectUI( soUI->tSB2, SIGNAL(valueChanged(int)), this, SLOT(tSB2Changed(int)) );
-    ConnectUI( soUI->tSB3, SIGNAL(valueChanged(int)), this, SLOT(tSB3Changed(int)) );
+    connect( soUI->tSB0, &QSpinBox::valueChanged, this, [this]( int v ) {
+        tSBChanged( 0, v );
+    });
+    connect( soUI->tSB1, &QSpinBox::valueChanged, this, [this]( int v ) {
+        tSBChanged( 1, v );
+    });
+    connect( soUI->tSB2, &QSpinBox::valueChanged, this, [this]( int v ) {
+        tSBChanged( 2, v );
+    });
+    connect( soUI->tSB3, &QSpinBox::valueChanged, this, [this]( int v ) {
+        tSBChanged( 3, v );
+    });
 
-    ConnectUI( soUI->ySB0, SIGNAL(valueChanged(int)), this, SLOT(ySB0Changed(int)) );
-    ConnectUI( soUI->ySB1, SIGNAL(valueChanged(int)), this, SLOT(ySB1Changed(int)) );
-    ConnectUI( soUI->ySB2, SIGNAL(valueChanged(int)), this, SLOT(ySB2Changed(int)) );
-    ConnectUI( soUI->ySB3, SIGNAL(valueChanged(int)), this, SLOT(ySB3Changed(int)) );
+    connect( soUI->ySB0, &QSpinBox::valueChanged, this, [this]( int v ) {
+        ySBChanged( 0, v );
+    });
+    connect( soUI->ySB1, &QSpinBox::valueChanged, this, [this]( int v ) {
+        ySBChanged( 1, v );
+    });
+    connect( soUI->ySB2, &QSpinBox::valueChanged, this, [this]( int v ) {
+        ySBChanged( 2, v );
+    });
+    connect( soUI->ySB3, &QSpinBox::valueChanged, this, [this]( int v ) {
+        ySBChanged( 3, v );
+    });
 
-    ConnectUI( soUI->helpBut, SIGNAL(clicked()), this, SLOT(helpBut()) );
+    connect( soUI->helpBut, &QPushButton::clicked, this, []() {
+        showHelp( "SpikeView_Help" );
+    });
 
     restoreScreenState();
 }
@@ -396,111 +430,6 @@ void SOCtl::stopFetching()
         delete fetch;
         fetch = 0;
     }
-}
-
-/* ---------------------------------------------------------------- */
-/* Private slots -------------------------------------------------- */
-/* ---------------------------------------------------------------- */
-
-void SOCtl::pSB0Changed( int v )
-{
-    pSBChanged( 0, v, -1 );
-}
-
-
-void SOCtl::pSB1Changed( int v )
-{
-    pSBChanged( 1, v, -1 );
-}
-
-
-void SOCtl::pSB2Changed( int v )
-{
-    pSBChanged( 2, v, -1 );
-}
-
-
-void SOCtl::pSB3Changed( int v )
-{
-    pSBChanged( 3, v, -1 );
-}
-
-
-void SOCtl::cSB0Changed( int v )
-{
-    cSBChanged( 0, v );
-}
-
-
-void SOCtl::cSB1Changed( int v )
-{
-    cSBChanged( 1, v );
-}
-
-
-void SOCtl::cSB2Changed( int v )
-{
-    cSBChanged( 2, v );
-}
-
-
-void SOCtl::cSB3Changed( int v )
-{
-    cSBChanged( 3, v );
-}
-
-
-void SOCtl::tSB0Changed( int v )
-{
-    tSBChanged( 0, v );
-}
-
-
-void SOCtl::tSB1Changed( int v )
-{
-    tSBChanged( 1, v );
-}
-
-
-void SOCtl::tSB2Changed( int v )
-{
-    tSBChanged( 2, v );
-}
-
-
-void SOCtl::tSB3Changed( int v )
-{
-    tSBChanged( 3, v );
-}
-
-
-void SOCtl::ySB0Changed( int v )
-{
-    ySBChanged( 0, v );
-}
-
-
-void SOCtl::ySB1Changed( int v )
-{
-    ySBChanged( 1, v );
-}
-
-
-void SOCtl::ySB2Changed( int v )
-{
-    ySBChanged( 2, v );
-}
-
-
-void SOCtl::ySB3Changed( int v )
-{
-    ySBChanged( 3, v );
-}
-
-
-void SOCtl::helpBut()
-{
-    showHelp( "SpikeView_Help" );
 }
 
 /* ---------------------------------------------------------------- */
