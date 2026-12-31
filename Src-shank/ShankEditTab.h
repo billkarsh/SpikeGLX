@@ -95,10 +95,6 @@ private slots:
     void loadBut();
     void defBut();
     void clearAll();
-    void clearShank0();
-    void clearShank1();
-    void clearShank2();
-    void clearShank3();
     void fillFullLength();
     void fillAll();
     void fillEven();

@@ -36,14 +36,6 @@ public slots:
     virtual void lbutClicked( int ic, bool shift );
     virtual void rbutReleased( QPoint globalPos );
 
-    void setAudioL();
-    void setAudioB();
-    void setAudioR();
-    void setSpike1();
-    void setSpike2();
-    void setSpike3();
-    void setSpike4();
-
 private slots:
     void imroChanged( QString newName );
 

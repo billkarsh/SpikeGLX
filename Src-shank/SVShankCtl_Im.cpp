@@ -161,48 +161,6 @@ void SVShankCtl_Im::imroChanged( QString newName )
     }
 }
 
-
-void SVShankCtl_Im::setAudioL()
-{
-    setAudio( -1 );
-}
-
-
-void SVShankCtl_Im::setAudioB()
-{
-    setAudio( 0 );
-}
-
-
-void SVShankCtl_Im::setAudioR()
-{
-    setAudio( 1 );
-}
-
-
-void SVShankCtl_Im::setSpike1()
-{
-    setSpike( 1 );
-}
-
-
-void SVShankCtl_Im::setSpike2()
-{
-    setSpike( 2 );
-}
-
-
-void SVShankCtl_Im::setSpike3()
-{
-    setSpike( 3 );
-}
-
-
-void SVShankCtl_Im::setSpike4()
-{
-    setSpike( 4 );
-}
-
 /* ---------------------------------------------------------------- */
 /* Protected ------------------------------------------------------ */
 /* ---------------------------------------------------------------- */
@@ -250,15 +208,21 @@ void SVShankCtl_Im::initMenu()
     QAction *A;
 
     A = new QAction( "Listen Left Ear", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setAudioL()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setAudio( -1 );
+    });
     m.addAction( A );
 
     A = new QAction( "Listen Right Ear", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setAudioR()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setAudio( 1 );
+    });
     m.addAction( A );
 
     A = new QAction( "Listen Both Ears", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setAudioB()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setAudio( 0 );
+    });
     m.addAction( A );
 
     A = new QAction( this );
@@ -266,19 +230,27 @@ void SVShankCtl_Im::initMenu()
     m.addAction( A );
 
     A = new QAction( "Spike Viewer 1", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setSpike1()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setSpike( 1 );
+    });
     m.addAction( A );
 
     A = new QAction( "Spike Viewer 2", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setSpike2()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setSpike( 2 );
+    });
     m.addAction( A );
 
     A = new QAction( "Spike Viewer 3", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setSpike3()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setSpike( 3 );
+    });
     m.addAction( A );
 
     A = new QAction( "Spike Viewer 4", this );
-    ConnectUI( A, SIGNAL(triggered()), this, SLOT(setSpike4()) );
+    connect( A, &QAction::triggered, this, [this]() {
+        setSpike( 4 );
+    });
     m.addAction( A );
 }
 

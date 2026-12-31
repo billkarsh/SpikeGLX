@@ -806,30 +806,6 @@ void ShankEditTab::clearAll()
 }
 
 
-void ShankEditTab::clearShank0()
-{
-    clearShank( 0 );
-}
-
-
-void ShankEditTab::clearShank1()
-{
-    clearShank( 1 );
-}
-
-
-void ShankEditTab::clearShank2()
-{
-    clearShank( 2 );
-}
-
-
-void ShankEditTab::clearShank3()
-{
-    clearShank( 3 );
-}
-
-
 void ShankEditTab::fillFullLength()
 {
     IMRO_ROI    &B = vA[0];
@@ -1555,19 +1531,27 @@ void ShankEditTab::initMenus()
         mClear->addAction( A );
 
         A = new QAction( "Shank 0", this );
-        ConnectUI( A, SIGNAL(triggered()), this, SLOT(clearShank0()) );
+        connect( A, &QAction::triggered, this, [this]() {
+            clearShank( 0 );
+        });
         mClear->addAction( A );
 
         A = new QAction( "Shank 1", this );
-        ConnectUI( A, SIGNAL(triggered()), this, SLOT(clearShank1()) );
+        connect( A, &QAction::triggered, this, [this]() {
+            clearShank( 1 );
+        });
         mClear->addAction( A );
 
         A = new QAction( "Shank 2", this );
-        ConnectUI( A, SIGNAL(triggered()), this, SLOT(clearShank2()) );
+        connect( A, &QAction::triggered, this, [this]() {
+            clearShank( 2 );
+        });
         mClear->addAction( A );
 
         A = new QAction( "Shank 3", this );
-        ConnectUI( A, SIGNAL(triggered()), this, SLOT(clearShank3()) );
+        connect( A, &QAction::triggered, this, [this]() {
+            clearShank( 3 );
+        });
         mClear->addAction( A );
     }
 

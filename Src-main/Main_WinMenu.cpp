@@ -96,8 +96,7 @@ void Main_WinMenu::activateWindow( QWidget *w )
         w->activateWindow();
 #elif defined(Q_OS_LINUX)
         w->move( w->pos() + QPoint(26, 5) );
-        QTimer::singleShot( 60, w, [w]()
-        {
+        QTimer::singleShot( 60, w, [w]() {
             w->hide();
             w->raise();
             w->show();
